@@ -1,0 +1,98 @@
+import { Types, HydratedDocument } from 'mongoose';
+
+// Định nghĩa vai trò người dùng trong hệ thống
+export type Role = 'student' | 'teacher' | 'admin';
+
+// Định nghĩa loại tài liệu học tập
+export type MaterialType = 'pdf' | 'video_link' | 'reading';
+
+// Interface cho tài liệu học tập
+export interface IMaterial {
+  title: string;
+  type: MaterialType;
+  contentUrl?: string;
+  body?: string;
+}
+
+// 1. Interface cho Danh mục khóa học (Category)
+export interface ICategory {
+  name: string;
+  description?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+export type ICategoryDocument = HydratedDocument<ICategory>;
+
+// 2. Interface cho Người dùng (User)
+export interface IUser {
+  name: string;
+  email: string;
+  password?: string;
+  role: Role;
+  avatar?: string;
+  isBlocked?: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface IUserMethods {
+  matchPassword(enteredPassword: string): Promise<boolean>;
+}
+export type IUserDocument = HydratedDocument<IUser, IUserMethods>;
+
+// Mở rộng kiểu Request của Express để hỗ trợ req.user
+declare global {
+  namespace Express {
+    interface Request {
+      user?: IUserDocument;
+    }
+  }
+}
+
+// 3. Interface cho Khóa học (Course)
+export interface ICourse {
+  title: string;
+  description: string;
+  category: Types.ObjectId | ICategory;
+  teacher: Types.ObjectId | IUser;
+  materials: IMaterial[];
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+export type ICourseDocument = HydratedDocument<ICourse>;
+
+// 4. Interface cho Bài tập (Assignment)
+export interface IAssignment {
+  course: Types.ObjectId | ICourse;
+  title: string;
+  instructions?: string;
+  dueDate: Date;
+  maxScore: number;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+export type IAssignmentDocument = HydratedDocument<IAssignment>;
+
+// 5. Interface cho Đăng ký khóa học (Enrollment)
+export interface IEnrollment {
+  student: Types.ObjectId | IUser;
+  course: Types.ObjectId | ICourse;
+  enrolledAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+export type IEnrollmentDocument = HydratedDocument<IEnrollment>;
+
+// 6. Interface cho Bài nộp (Submission)
+export interface ISubmission {
+  assignment: Types.ObjectId | IAssignment;
+  student: Types.ObjectId | IUser;
+  fileUrl?: string;
+  textContent?: string;
+  submittedAt: Date;
+  grade?: number;
+  feedback?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+export type ISubmissionDocument = HydratedDocument<ISubmission>;
