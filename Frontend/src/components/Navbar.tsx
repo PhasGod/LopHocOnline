@@ -150,24 +150,30 @@ export const Navbar: React.FC = () => {
           <div className="hidden md:flex md:items-center md:space-x-3">
             {isAuthenticated && user ? (
               <div className="flex items-center space-x-3 bg-slate-50 border border-slate-200/80 rounded-full pl-3 pr-1.5 py-1">
-                <div className="flex flex-col text-right">
-                  <span className="text-sm font-semibold text-slate-800 leading-tight">
-                    {user.name}
-                  </span>
-                  <div className="mt-0.5">{renderRoleBadge(user.role)}</div>
-                </div>
+                <Link
+                  to="/account"
+                  title="Tài khoản & Hồ sơ cá nhân"
+                  className="flex items-center space-x-3 hover:opacity-80 transition"
+                >
+                  <div className="flex flex-col text-right">
+                    <span className="text-sm font-semibold text-slate-800 leading-tight">
+                      {user.name}
+                    </span>
+                    <div className="mt-0.5">{renderRoleBadge(user.role)}</div>
+                  </div>
 
-                <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm border border-indigo-200 shadow-inner">
-                  {user.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="w-full h-full rounded-full object-cover"
-                    />
-                  ) : (
-                    user.name.charAt(0).toUpperCase()
-                  )}
-                </div>
+                  <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm border border-indigo-200 shadow-inner overflow-hidden">
+                    {user.avatar ? (
+                      <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="w-full h-full rounded-full object-cover"
+                      />
+                    ) : (
+                      user.name.charAt(0).toUpperCase()
+                    )}
+                  </div>
+                </Link>
 
                 <button
                   onClick={handleLogout}

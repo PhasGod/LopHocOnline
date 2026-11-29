@@ -4,7 +4,8 @@ import {
   getMyEnrolledCourses,
   getStudentsInCourse,
   toggleMaterialCompletion,
-  getCourseProgress
+  getCourseProgress,
+  getStudentOverview
 } from '../controllers/enrollmentController';
 import { protect, authorize } from '../middlewares/auth';
 
@@ -17,8 +18,9 @@ router.use(protect);
 router.post('/', authorize('student'), enrollCourse);
 router.post('/:courseId', authorize('student'), enrollCourse);
 
-// Sinh viên lấy danh sách các khóa học bản thân đã đăng ký
+// Sinh viên lấy danh sách các khóa học bản thân đã đăng ký & tổng quan Dashboard/Calendar
 router.get('/my-courses', authorize('student'), getMyEnrolledCourses);
+router.get('/student-overview', authorize('student'), getStudentOverview);
 
 // Sinh viên xem tiến độ & đánh dấu hoàn thành bài học trong khóa học
 router.get('/course/:courseId/progress', authorize('student'), getCourseProgress);

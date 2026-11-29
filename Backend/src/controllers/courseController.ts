@@ -111,8 +111,12 @@ export const getCourseById = async (
 
     const courseObj = course.toObject();
     if (!canAccessContent) {
-      // Ẩn danh sách nội dung bài học đối với khách hoặc học viên chưa ghi danh
-      courseObj.materials = [];
+      // Syllabus Preview: giữ tiêu đề và loại bài học để SV xem trước lộ trình, ẩn link/nội dung chi tiết
+      courseObj.materials = (courseObj.materials || []).map((m) => ({
+        _id: m._id,
+        title: m.title,
+        type: m.type,
+      }));
     }
 
     res.status(200).json({

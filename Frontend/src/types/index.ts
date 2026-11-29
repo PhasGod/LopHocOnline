@@ -221,6 +221,38 @@ export interface Submission {
   updatedAt?: string;
 }
 
+export interface StudentOverviewTaskItem {
+  id: string;
+  kind: 'assignment' | 'quiz';
+  title: string;
+  courseId: string;
+  courseTitle: string;
+  dueDate: string | null;
+  isOpen: boolean;
+  status: 'passed' | 'graded_failed' | 'submitted' | 'pending' | 'overdue';
+  score: number | null;
+  maxScore: number;
+}
+
+export interface StudentRecentGradeItem {
+  id: string;
+  kind: 'assignment' | 'quiz';
+  title: string;
+  courseId: string;
+  courseTitle: string;
+  score: number;
+  maxScore: number;
+  passed: boolean;
+  gradedAt: string;
+}
+
+export interface StudentOverviewPayload {
+  enrollments: Enrollment[];
+  calendarEvents: StudentOverviewTaskItem[];
+  todoItems: StudentOverviewTaskItem[];
+  recentGrades: StudentRecentGradeItem[];
+}
+
 // Cấu trúc Response chung từ Backend
 export interface ApiResponse<T = unknown, M = unknown> {
   status?: string;

@@ -7,7 +7,6 @@ import {
   Briefcase,
   ShieldCheck,
   ArrowRight,
-  Sparkles,
 } from 'lucide-react';
 
 export const Home: React.FC = () => {
@@ -18,11 +17,6 @@ export const Home: React.FC = () => {
       {/* Hero Section */}
       <div className="relative overflow-hidden bg-gradient-to-b from-indigo-50/60 via-white to-white py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100/80 text-indigo-700 border border-indigo-200 mb-6">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            Nền tảng học tập & quản lý lớp học thế hệ mới
-          </div>
-
           <h1 className="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
             Nâng tầm tri thức cùng <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-800">
@@ -40,11 +34,11 @@ export const Home: React.FC = () => {
               <>
                 {user?.role === 'student' && (
                   <Link
-                    to="/my-courses"
+                    to="/dashboard"
                     className="inline-flex items-center px-6 py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition"
                   >
                     <BookOpen className="w-5 h-5 mr-2" />
-                    Đến Khóa học của tôi
+                    Đến Dashboard Học tập
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Link>
                 )}

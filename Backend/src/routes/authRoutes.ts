@@ -1,5 +1,11 @@
 import { Router } from 'express';
-import { register, login, getMe } from '../controllers/authController';
+import {
+  register,
+  login,
+  getMe,
+  updateProfile,
+  changePassword,
+} from '../controllers/authController';
 import { protect } from '../middlewares/auth';
 
 const router = Router();
@@ -8,7 +14,9 @@ const router = Router();
 router.post('/register', register);
 router.post('/login', login);
 
-// Route yêu cầu xác thực JWT Bearer Token
+// Routes yêu cầu xác thực JWT Bearer Token
 router.get('/me', protect, getMe);
+router.put('/profile', protect, updateProfile);
+router.put('/password', protect, changePassword);
 
 export default router;

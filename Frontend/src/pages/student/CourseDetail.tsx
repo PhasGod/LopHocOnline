@@ -38,7 +38,10 @@ import {
   Lock,
   Trophy,
   HelpCircle,
+  Home as HomeIcon,
+  BarChart3,
 } from 'lucide-react';
+import { CourseGradesView } from '../../components/student/CourseGradesView';
 
 /**
  * Trích xuất link nhúng YouTube từ nhiều định dạng URL khác nhau
@@ -65,7 +68,7 @@ export const CourseDetail: React.FC = () => {
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [submissionMap, setSubmissionMap] = useState<Record<string, Submission | null>>({});
 
-  const [activeTab, setActiveTab] = useState<'materials' | 'assignments' | 'quizzes'>('materials');
+  const [activeTab, setActiveTab] = useState<'home' | 'materials' | 'assignments' | 'quizzes' | 'grades'>('materials');
   const [selectedMaterialIndex, setSelectedMaterialIndex] = useState<number>(0);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -319,80 +322,233 @@ export const CourseDetail: React.FC = () => {
             </div>
           )}
         </div>
-
-        {/* Tab Navigation Switcher */}
-        {canAccessContent && (
-          <div className="mt-8 pt-6 border-t border-slate-100 flex space-x-3">
-            <button
-              onClick={() => setActiveTab('materials')}
-              className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm ${
-                activeTab === 'materials'
-                  ? 'bg-indigo-600 text-white shadow-indigo-200 shadow-md'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-              }`}
-            >
-              <BookOpen className="w-4 h-4" />
-              <span>Nội dung bài học ({materials.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('assignments')}
-              className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm ${
-                activeTab === 'assignments'
-                  ? 'bg-indigo-600 text-white shadow-indigo-200 shadow-md'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-              }`}
-            >
-              <Award className="w-4 h-4" />
-              <span>Bài tập ({assignments.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('quizzes')}
-              className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm ${
-                activeTab === 'quizzes'
-                  ? 'bg-indigo-600 text-white shadow-indigo-200 shadow-md'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-              }`}
-            >
-              <HelpCircle className="w-4 h-4" />
-              <span>Quiz ({quizzes.length})</span>
-            </button>
-          </div>
-        )}
       </div>
 
-      {/* GATING: HỌC VIÊN CHƯA GHI DANH */}
+      {/* GATING: HỌC VIÊN CHƯA GHI DANH -> HIỂN THỊ NÚT ĐĂNG KÝ + SYLLABUS PREVIEW */}
       {!canAccessContent ? (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-10 sm:p-12 text-center shadow-sm animate-fadeIn">
-          <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-inner">
-            <Lock className="w-8 h-8" />
+        <div className="space-y-6 animate-fadeIn">
+          <div className="bg-white rounded-3xl border border-slate-200/90 p-10 sm:p-12 text-center shadow-sm">
+            <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-inner">
+              <Lock className="w-8 h-8" />
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+              Đăng ký khóa học để mở khóa toàn bộ nội dung
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
+              Khóa học này hiện có <strong>{totalMaterialsCount} bài học</strong> cùng hệ thống bài tập, Quiz và theo dõi tiến độ tự động. Hãy ghi danh để bắt đầu học ngay!
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <button
+                onClick={handleEnrollHere}
+                disabled={isEnrolling}
+                className="inline-flex items-center px-6 py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition disabled:opacity-60"
+              >
+                {isEnrolling ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Đang ghi danh...
+                  </>
+                ) : (
+                  'Đăng ký học ngay'
+                )}
+              </button>
+            </div>
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-            Đăng ký khóa học để mở khóa toàn bộ nội dung
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
-            Khóa học này hiện có <strong>{totalMaterialsCount} bài học</strong> cùng hệ thống bài tập và theo dõi tiến độ tự động. Hãy ghi danh để bắt đầu học ngay!
-          </p>
-          <div className="mt-6 flex justify-center gap-3">
-            <button
-              onClick={handleEnrollHere}
-              disabled={isEnrolling}
-              className="inline-flex items-center px-6 py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition disabled:opacity-60"
-            >
-              {isEnrolling ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Đang ghi danh...
-                </>
-              ) : (
-                'Đăng ký học ngay'
-              )}
-            </button>
+
+          {/* Syllabus Preview */}
+          <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 flex items-center">
+                  <BookOpen className="w-4 h-4 mr-2 text-indigo-600" />
+                  Đề cương &amp; Mục lục bài học (Syllabus Preview)
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Xem trước cấu trúc khóa học trước khi đăng ký. Nội dung chi tiết sẽ mở ngay sau khi ghi danh.
+                </p>
+              </div>
+              <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+                {materials.length} bài học
+              </span>
+            </div>
+
+            {materials.length === 0 ? (
+              <p className="text-sm text-slate-500 italic">
+                Giảng viên chưa cập nhật danh sách bài học cho khóa học này.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {materials.map((m, idx) => (
+                  <div
+                    key={m._id || idx}
+                    className="py-3 flex items-center justify-between gap-3 text-sm"
+                  >
+                    <div className="flex items-center space-x-3 min-w-0">
+                      <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-800 truncate">
+                          {m.title}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          {m.type === 'video_link'
+                            ? 'Video bài giảng'
+                            : m.type === 'pdf'
+                            ? 'Tài liệu PDF'
+                            : 'Bài đọc'}
+                        </p>
+                      </div>
+                    </div>
+                    <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       ) : (
-        <>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Canvas-style Inner Course Navigation Sidebar */}
+          <aside className="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 p-3 shadow-sm lg:sticky lg:top-8">
+            <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Menu khóa học
+            </p>
+            <nav className="mt-1 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
+              <button
+                type="button"
+                onClick={() => setActiveTab('home')}
+                className={`flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
+                  activeTab === 'home'
+                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <HomeIcon className="w-4 h-4 shrink-0" />
+                <span>Home (Tổng quan)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('materials')}
+                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
+                  activeTab === 'materials'
+                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <span className="flex items-center space-x-2.5">
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>Bài học</span>
+                </span>
+                <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                  {materials.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('assignments')}
+                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
+                  activeTab === 'assignments'
+                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <span className="flex items-center space-x-2.5">
+                  <Award className="w-4 h-4 shrink-0" />
+                  <span>Assignments</span>
+                </span>
+                <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                  {assignments.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('quizzes')}
+                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
+                  activeTab === 'quizzes'
+                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <span className="flex items-center space-x-2.5">
+                  <HelpCircle className="w-4 h-4 shrink-0" />
+                  <span>Quizzes</span>
+                </span>
+                <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                  {quizzes.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('grades')}
+                className={`flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
+                  activeTab === 'grades'
+                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <BarChart3 className="w-4 h-4 shrink-0" />
+                <span>Grades (Bảng điểm)</span>
+              </button>
+            </nav>
+          </aside>
+
+          {/* Main Course Tab Content */}
+          <div className="lg:col-span-9 min-w-0">
+
+      {/* TAB HOME: TỔNG QUAN KHÓA HỌC */}
+      {activeTab === 'home' && (
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-6 animate-fadeIn">
+          <div>
+            <h2 className="text-xl font-extrabold text-slate-900">
+              Chào mừng đến với khóa học {course.title}
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+              {course.description}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <button
+              type="button"
+              onClick={() => setActiveTab('materials')}
+              className="p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 bg-slate-50/70 hover:bg-indigo-50/40 text-left transition"
+            >
+              <BookOpen className="w-5 h-5 text-indigo-600 mb-2" />
+              <p className="text-sm font-bold text-slate-900">Bài học ({materials.length})</p>
+              <p className="text-xs text-slate-500 mt-0.5">Xem video, PDF và tài liệu đọc</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('assignments')}
+              className="p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 bg-slate-50/70 hover:bg-indigo-50/40 text-left transition"
+            >
+              <Award className="w-5 h-5 text-violet-600 mb-2" />
+              <p className="text-sm font-bold text-slate-900">Bài tập ({assignments.length})</p>
+              <p className="text-xs text-slate-500 mt-0.5">Nộp bài tự luận &amp; xem nhận xét</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('grades')}
+              className="p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 bg-slate-50/70 hover:bg-indigo-50/40 text-left transition"
+            >
+              <BarChart3 className="w-5 h-5 text-emerald-600 mb-2" />
+              <p className="text-sm font-bold text-slate-900">Bảng điểm (Grades)</p>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {progress && progress.averageScore10 !== null
+                  ? `TB: ${progress.averageScore10}/10 (${progress.letterGrade})`
+                  : 'Theo dõi kết quả học tập'}
+              </p>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* TAB 1: NỘI DUNG BÀI HỌC (MATERIALS) */}
       {activeTab === 'materials' && (
@@ -962,7 +1118,19 @@ export const CourseDetail: React.FC = () => {
           )}
         </div>
       )}
-        </>
+      {/* TAB 4: GRADES (BẢNG ĐIỂM MÔN HỌC) */}
+      {activeTab === 'grades' && (
+        <CourseGradesView
+          assignments={assignments}
+          quizzes={quizzes}
+          submissionMap={submissionMap}
+          progress={progress || null}
+          onOpenAssignment={(asmId) => navigate(`/assignments/${asmId}`)}
+          onOpenQuiz={(quizId) => navigate(`/quizzes/${quizId}`)}
+        />
+      )}
+          </div>
+        </div>
       )}
     </div>
   );

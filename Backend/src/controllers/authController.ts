@@ -140,3 +140,95 @@ export const getMe = async (
     next(error);
   }
 };
+
+/**
+ * @desc    Cập nhật thông tin hồ sơ cá nhân (name, avatar)
+ * @route   PUT /api/auth/profile
+ * @access  Private
+ */
+export const updateProfile = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      return next(new ErrorResponse('Vui lòng đăng nhập để thực hiện hành động này', 401));
+    }
+
+    const { name, avatar } = req.body;
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return next(new ErrorResponse('Không tìm thấy tài khoản người dùng', 404));
+    }
+
+    if (name !== undefined) {
+      if (typeof name !== 'string' || !name.trim()) {
+        return next(new ErrorResponse('Họ và tên không được để trống', 400));
+      }
+      user.name = name.trim();
+    }
+
+    if (avatar !== undefined) {
+      user.avatar = typeof avatar === 'string' ? avatar.trim() : '';
+    }
+
+    await user.save();
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Cập nhật hồ sơ thành công',
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Đổi mật khẩu tài khoản hiện tại
+ * @route   PUT /api/auth/password
+ * @access  Private
+ */
+export const changePassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      return next(new ErrorResponse('Vui lòng đăng nhập để thực hiện hành động này', 401));
+    }
+
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return next(
+        new ErrorResponse('Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới', 400)
+      );
+    }
+
+    if (typeof newPassword !== 'string' || newPassword.length < 6) {
+      return next(new ErrorResponse('Mật khẩu mới phải có ít nhất 6 ký tự', 400));
+    }
+
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user) {
+      return next(new ErrorResponse('Không tìm thấy tài khoản người dùng', 404));
+    }
+
+    const isMatch = await user.matchPassword(currentPassword);
+    if (!isMatch) {
+      return next(new ErrorResponse('Mật khẩu hiện tại không chính xác', 400));
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Đổi mật khẩu thành công',
+    });
+  } catch (error) {
+    next(error);
+  }
+};

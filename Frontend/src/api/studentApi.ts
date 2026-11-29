@@ -8,6 +8,7 @@ import type {
   Quiz,
   QuizAttempt,
   QuizQuestion,
+  StudentOverviewPayload,
   ApiResponse,
   CourseDetailMeta,
   CourseDetailPayload,
@@ -98,6 +99,17 @@ export const studentApi = {
       );
       return fallbackResponse.data.data;
     }
+  },
+
+  /**
+   * Lấy dữ liệu tổng hợp cho Dashboard & Calendar của Học viên
+   * GET /api/enrollments/student-overview
+   */
+  getStudentOverview: async (): Promise<StudentOverviewPayload> => {
+    const response = await axiosClient.get<ApiResponse<StudentOverviewPayload>>(
+      '/enrollments/student-overview'
+    );
+    return response.data.data;
   },
 
   /**

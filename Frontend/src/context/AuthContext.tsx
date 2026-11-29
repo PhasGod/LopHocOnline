@@ -155,6 +155,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setUser(null);
   };
 
+  // Cập nhật thông tin người dùng hiện tại trong session sau khi sửa hồ sơ
+  const updateUserSession = (updatedUser: User): void => {
+    setUser(updatedUser);
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+  };
+
   const value: AuthContextType = {
     user,
     token,
@@ -163,6 +169,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     login,
     register,
     logout,
+    updateUserSession,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
