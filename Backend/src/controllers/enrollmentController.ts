@@ -1,7 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
+import { Types } from 'mongoose';
 import Enrollment from '../models/Enrollment';
 import Course from '../models/Course';
 import ErrorResponse from '../utils/errorResponse';
+import {
+  computeCourseProgressForEnrollments,
+  computeProgressForStudentEnrollments,
+  syncEnrollmentProgress,
+} from '../utils/progressHelper';
 
 /**
  * @desc    Ghi danh vào một khóa học (dành cho student)
@@ -101,10 +107,21 @@ export const getMyEnrolledCourses = async (
       })
       .sort({ enrolledAt: -1 });
 
+    const validEnrollments = enrollments.filter((e) => Boolean(e.course));
+    const summaries = await computeProgressForStudentEnrollments(
+      req.user._id.toString(),
+      validEnrollments
+    );
+
+    const data = validEnrollments.map((enrollment, idx) => ({
+      ...enrollment.toObject(),
+      progress: summaries[idx]
+    }));
+
     res.status(200).json({
       success: true,
-      count: enrollments.length,
-      data: enrollments
+      count: data.length,
+      data
     });
   } catch (error) {
     next(error);
@@ -128,7 +145,8 @@ export const getStudentsInCourse = async (
       );
     }
 
-    const courseId = req.params.courseId || req.params.id;
+    const rawCourseId = req.params.courseId || req.params.id;
+    const courseId = Array.isArray(rawCourseId) ? rawCourseId[0] : rawCourseId;
 
     if (!courseId) {
       return next(new ErrorResponse('Vui lòng cung cấp mã khóa học', 400));
@@ -159,10 +177,152 @@ export const getStudentsInCourse = async (
       .populate('student', 'name email avatar role')
       .sort({ enrolledAt: -1 });
 
+    const summaries = await computeCourseProgressForEnrollments(
+      courseId,
+      enrollments
+    );
+
+    const data = enrollments.map((enrollment, idx) => ({
+      ...enrollment.toObject(),
+      progress: summaries[idx]
+    }));
+
     res.status(200).json({
       success: true,
-      count: enrollments.length,
-      data: enrollments
+      count: data.length,
+      data
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Học viên đánh dấu hoàn thành / bỏ hoàn thành một bài học (material)
+ * @route   PATCH /api/enrollments/course/:courseId/materials/:materialId
+ * @access  Private (Student)
+ */
+export const toggleMaterialCompletion = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      return next(
+        new ErrorResponse('Vui lòng đăng nhập để thực hiện hành động này', 401)
+      );
+    }
+
+    const courseId = String(req.params.courseId);
+    const materialId = String(req.params.materialId);
+
+    const enrollment = await Enrollment.findOne({
+      student: req.user._id,
+      course: courseId
+    });
+
+    if (!enrollment) {
+      return next(
+        new ErrorResponse('Bạn chưa ghi danh vào khóa học này', 403)
+      );
+    }
+
+    const course = await Course.findById(courseId).select('materials');
+    if (!course) {
+      return next(
+        new ErrorResponse(`Không tìm thấy khóa học với ID: ${courseId}`, 404)
+      );
+    }
+
+    const materialExists = (course.materials || []).some(
+      (m) => m._id && m._id.toString() === materialId
+    );
+    if (!materialExists) {
+      return next(
+        new ErrorResponse('Không tìm thấy bài học trong khóa học này', 404)
+      );
+    }
+
+    const currentIds = (enrollment.completedMaterials || []).map((id) =>
+      id.toString()
+    );
+    const currentlyCompleted = currentIds.includes(materialId);
+    const desiredCompleted =
+      typeof req.body?.completed === 'boolean'
+        ? req.body.completed
+        : !currentlyCompleted;
+
+    if (desiredCompleted && !currentlyCompleted) {
+      enrollment.completedMaterials.push(new Types.ObjectId(materialId));
+    } else if (!desiredCompleted && currentlyCompleted) {
+      enrollment.completedMaterials = enrollment.completedMaterials.filter(
+        (id) => id.toString() !== materialId
+      );
+    }
+
+    await enrollment.save();
+
+    const progress = await syncEnrollmentProgress(
+      req.user._id.toString(),
+      courseId
+    );
+
+    res.status(200).json({
+      success: true,
+      message: desiredCompleted
+        ? 'Đã đánh dấu hoàn thành bài học'
+        : 'Đã bỏ đánh dấu hoàn thành bài học',
+      data: {
+        ...enrollment.toObject(),
+        progress
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Học viên lấy tiến độ học tập chi tiết của bản thân trong một khóa học
+ * @route   GET /api/enrollments/course/:courseId/progress
+ * @access  Private (Student)
+ */
+export const getCourseProgress = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      return next(
+        new ErrorResponse('Vui lòng đăng nhập để thực hiện hành động này', 401)
+      );
+    }
+
+    const courseId = String(req.params.courseId);
+    const enrollment = await Enrollment.findOne({
+      student: req.user._id,
+      course: courseId
+    });
+
+    if (!enrollment) {
+      return next(
+        new ErrorResponse('Bạn chưa ghi danh vào khóa học này', 403)
+      );
+    }
+
+    const progress = await syncEnrollmentProgress(
+      req.user._id.toString(),
+      courseId
+    );
+
+    res.status(200).json({
+      success: true,
+      data: {
+        ...enrollment.toObject(),
+        progress
+      }
     });
   } catch (error) {
     next(error);

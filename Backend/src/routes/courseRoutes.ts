@@ -12,7 +12,7 @@ import {
   getStudentsInCourse,
   enrollCourse
 } from '../controllers/enrollmentController';
-import { protect, authorize } from '../middlewares/auth';
+import { protect, authorize, optionalProtect } from '../middlewares/auth';
 
 const router = Router();
 
@@ -28,7 +28,7 @@ router
 // Routes chi tiết, cập nhật và xóa khóa học
 router
   .route('/:id')
-  .get(getCourseById)
+  .get(optionalProtect, getCourseById)
   .put(protect, authorize('teacher', 'admin'), updateCourse)
   .delete(protect, authorize('teacher', 'admin'), deleteCourse);
 

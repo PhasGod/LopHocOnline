@@ -2,8 +2,13 @@ import { Request, Response, NextFunction } from 'express';
 import Course from '../models/Course';
 import Category from '../models/Category';
 import Enrollment from '../models/Enrollment';
+import Assignment from '../models/Assignment';
+import Submission from '../models/Submission';
+import Quiz from '../models/Quiz';
+import QuizAttempt from '../models/QuizAttempt';
 import ErrorResponse from '../utils/errorResponse';
 import { IMaterial, MaterialType } from '../types';
+import { computeCourseProgressForEnrollments } from '../utils/progressHelper';
 
 /**
  * @desc    Lấy danh sách tất cả các khóa học
@@ -51,9 +56,9 @@ export const getAllCourses = async (
 };
 
 /**
- * @desc    Lấy chi tiết một khóa học theo ID (bao gồm danh sách tài liệu materials)
+ * @desc    Lấy chi tiết một khóa học theo ID (kiểm tra ghi danh để mở khóa tài liệu)
  * @route   GET /api/courses/:id
- * @access  Public
+ * @access  Public (ẩn nội dung bài học nếu học viên chưa ghi danh)
  */
 export const getCourseById = async (
   req: Request,
@@ -71,9 +76,54 @@ export const getCourseById = async (
       return next(new ErrorResponse(`Không tìm thấy khóa học với ID: ${id}`, 404));
     }
 
+    const totalMaterialsCount = course.materials ? course.materials.length : 0;
+    const teacherId =
+      typeof course.teacher === 'object' && course.teacher && '_id' in course.teacher
+        ? String((course.teacher as { _id: unknown })._id)
+        : String(course.teacher);
+
+    const isAdmin = req.user?.role === 'admin';
+    const isTeacherOwner = Boolean(req.user && teacherId === req.user._id.toString());
+
+    let isEnrolled = false;
+    let canAccessContent = isAdmin || isTeacherOwner;
+    let enrollmentPayload: Record<string, unknown> | null = null;
+
+    if (req.user && req.user.role === 'student') {
+      const enrollment = await Enrollment.findOne({
+        student: req.user._id,
+        course: course._id
+      });
+
+      if (enrollment) {
+        isEnrolled = true;
+        canAccessContent = true;
+        const [progress] = await computeCourseProgressForEnrollments(
+          course._id.toString(),
+          [enrollment]
+        );
+        enrollmentPayload = {
+          ...enrollment.toObject(),
+          progress
+        };
+      }
+    }
+
+    const courseObj = course.toObject();
+    if (!canAccessContent) {
+      // Ẩn danh sách nội dung bài học đối với khách hoặc học viên chưa ghi danh
+      courseObj.materials = [];
+    }
+
     res.status(200).json({
       success: true,
-      data: course
+      data: courseObj,
+      meta: {
+        isEnrolled,
+        canAccessContent,
+        totalMaterialsCount,
+        enrollment: enrollmentPayload
+      }
     });
   } catch (error) {
     next(error);
@@ -243,8 +293,25 @@ export const deleteCourse = async (
       );
     }
 
-    // Xóa tất cả các bản ghi ghi danh (enrollments) liên quan tới khóa học này
-    await Enrollment.deleteMany({ course: course._id });
+    // Xóa tất cả các bản ghi ghi danh, bài tập, bài nộp và quiz liên quan tới khóa học này
+    const [assignments, quizzes] = await Promise.all([
+      Assignment.find({ course: course._id }).select('_id'),
+      Quiz.find({ course: course._id }).select('_id'),
+    ]);
+    const assignmentIds = assignments.map((a) => a._id);
+    const quizIds = quizzes.map((q) => q._id);
+
+    await Promise.all([
+      Enrollment.deleteMany({ course: course._id }),
+      assignmentIds.length > 0
+        ? Submission.deleteMany({ assignment: { $in: assignmentIds } })
+        : Promise.resolve(),
+      Assignment.deleteMany({ course: course._id }),
+      quizIds.length > 0
+        ? QuizAttempt.deleteMany({ quiz: { $in: quizIds } })
+        : Promise.resolve(),
+      Quiz.deleteMany({ course: course._id }),
+    ]);
 
     // Xóa khóa học
     await course.deleteOne();

@@ -6,6 +6,10 @@ import type {
   Enrollment,
   Material,
   Category,
+  Quiz,
+  QuizAttempt,
+  QuizQuestion,
+  VisibilityStatus,
   ApiResponse,
 } from '../types';
 
@@ -33,8 +37,39 @@ export interface CreateMaterialData {
 export interface CreateAssignmentData {
   title: string;
   instructions?: string;
+  attachmentUrl?: string;
+  attachmentName?: string;
   dueDate: string;
   maxScore?: number;
+  passingScore?: number;
+  isOpen?: boolean;
+  allowLateSubmission?: boolean;
+  visibility?: VisibilityStatus;
+}
+
+export interface UpdateAssignmentData {
+  title?: string;
+  instructions?: string;
+  attachmentUrl?: string;
+  attachmentName?: string;
+  dueDate?: string;
+  maxScore?: number;
+  passingScore?: number | null;
+  isOpen?: boolean;
+  allowLateSubmission?: boolean;
+  visibility?: VisibilityStatus;
+}
+
+export interface QuizPayloadData {
+  title: string;
+  description?: string;
+  dueDate?: string | null;
+  timeLimitMinutes?: number | null;
+  maxAttempts?: number;
+  passingScore?: number | null;
+  isOpen?: boolean;
+  visibility?: VisibilityStatus;
+  questions?: QuizQuestion[];
 }
 
 export interface GradeSubmissionData {
@@ -149,6 +184,105 @@ export const teacherApi = {
       `/assignments/${assignmentId}`
     );
     return response.data.data;
+  },
+
+  /**
+   * Cập nhật bài tập
+   * PUT /api/assignments/:id
+   */
+  updateAssignment: async (
+    assignmentId: string,
+    data: UpdateAssignmentData
+  ): Promise<Assignment> => {
+    const response = await axiosClient.put<ApiResponse<Assignment>>(
+      `/assignments/${assignmentId}`,
+      data
+    );
+    return response.data.data;
+  },
+
+  /**
+   * Xóa bài tập
+   * DELETE /api/assignments/:id
+   */
+  deleteAssignment: async (
+    assignmentId: string
+  ): Promise<{ deletedSubmissionsCount: number }> => {
+    const response = await axiosClient.delete<
+      ApiResponse<{ deletedSubmissionsCount: number }>
+    >(`/assignments/${assignmentId}`);
+    return response.data.data;
+  },
+
+  /**
+   * Lấy danh sách Quiz của một khóa học
+   * GET /api/quizzes/course/:courseId
+   */
+  getQuizzesByCourse: async (courseId: string): Promise<Quiz[]> => {
+    const response = await axiosClient.get<ApiResponse<Quiz[]>>(
+      `/quizzes/course/${courseId}`
+    );
+    return response.data?.data || [];
+  },
+
+  /**
+   * Lấy chi tiết Quiz theo ID
+   * GET /api/quizzes/:id
+   */
+  getQuizById: async (quizId: string): Promise<Quiz> => {
+    const response = await axiosClient.get<ApiResponse<Quiz>>(`/quizzes/${quizId}`);
+    return response.data.data;
+  },
+
+  /**
+   * Tạo Quiz mới cho khóa học
+   * POST /api/quizzes/course/:courseId
+   */
+  createQuiz: async (courseId: string, data: QuizPayloadData): Promise<Quiz> => {
+    const response = await axiosClient.post<ApiResponse<Quiz>>(
+      `/quizzes/course/${courseId}`,
+      data
+    );
+    return response.data.data;
+  },
+
+  /**
+   * Cập nhật Quiz
+   * PUT /api/quizzes/:id
+   */
+  updateQuiz: async (
+    quizId: string,
+    data: Partial<QuizPayloadData>
+  ): Promise<Quiz> => {
+    const response = await axiosClient.put<ApiResponse<Quiz>>(
+      `/quizzes/${quizId}`,
+      data
+    );
+    return response.data.data;
+  },
+
+  /**
+   * Xóa Quiz
+   * DELETE /api/quizzes/:id
+   */
+  deleteQuiz: async (
+    quizId: string
+  ): Promise<{ deletedAttemptsCount: number }> => {
+    const response = await axiosClient.delete<
+      ApiResponse<{ deletedAttemptsCount: number }>
+    >(`/quizzes/${quizId}`);
+    return response.data.data;
+  },
+
+  /**
+   * Lấy danh sách lượt làm bài Quiz của sinh viên
+   * GET /api/quizzes/:quizId/attempts
+   */
+  getQuizAttempts: async (quizId: string): Promise<QuizAttempt[]> => {
+    const response = await axiosClient.get<ApiResponse<QuizAttempt[]>>(
+      `/quizzes/${quizId}/attempts`
+    );
+    return response.data?.data || [];
   },
 
   /**

@@ -2,7 +2,9 @@ import { Router } from 'express';
 import {
   enrollCourse,
   getMyEnrolledCourses,
-  getStudentsInCourse
+  getStudentsInCourse,
+  toggleMaterialCompletion,
+  getCourseProgress
 } from '../controllers/enrollmentController';
 import { protect, authorize } from '../middlewares/auth';
 
@@ -17,6 +19,14 @@ router.post('/:courseId', authorize('student'), enrollCourse);
 
 // Sinh viên lấy danh sách các khóa học bản thân đã đăng ký
 router.get('/my-courses', authorize('student'), getMyEnrolledCourses);
+
+// Sinh viên xem tiến độ & đánh dấu hoàn thành bài học trong khóa học
+router.get('/course/:courseId/progress', authorize('student'), getCourseProgress);
+router.patch(
+  '/course/:courseId/materials/:materialId',
+  authorize('student'),
+  toggleMaterialCompletion
+);
 
 // Giảng viên hoặc Admin xem danh sách học viên trong một khóa học cụ thể
 router.get('/course/:courseId', authorize('teacher', 'admin'), getStudentsInCourse);

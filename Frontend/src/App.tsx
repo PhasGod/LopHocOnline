@@ -17,6 +17,7 @@ import { CourseCatalog } from './pages/student/CourseCatalog';
 import { MyCourses } from './pages/student/MyCourses';
 import { CourseDetail } from './pages/student/CourseDetail';
 import { AssignmentDetail } from './pages/student/AssignmentDetail';
+import { QuizDetail } from './pages/student/QuizDetail';
 
 // Các trang dành cho Giảng viên (Teacher)
 import { TeacherDashboard } from './pages/teacher/TeacherDashboard';
@@ -24,6 +25,7 @@ import { CourseEditor } from './pages/teacher/CourseEditor';
 import { ManageAssignments } from './pages/teacher/ManageAssignments';
 import { GradeSubmissions } from './pages/teacher/GradeSubmissions';
 import { TeacherAssignments } from './pages/teacher/TeacherAssignments';
+import { QuizResults } from './pages/teacher/QuizResults';
 
 // Các trang dành cho Quản trị viên (Admin)
 import { AdminDashboard } from './pages/admin/AdminDashboard';
@@ -60,6 +62,7 @@ export const App: React.FC = () => {
                 <Route element={<ProtectedRoute allowedRoles={['student', 'admin']} />}>
                   <Route path="/my-courses" element={<MyCourses />} />
                   <Route path="/assignments/:id" element={<AssignmentDetail />} />
+                  <Route path="/quizzes/:id" element={<QuizDetail />} />
                 </Route>
 
                 {/* ================= TEACHER ROUTES ================= */}
@@ -71,6 +74,7 @@ export const App: React.FC = () => {
                   <Route path="/teacher/courses/:id/edit" element={<CourseEditor />} />
                   <Route path="/teacher/courses/:id/assignments" element={<ManageAssignments />} />
                   <Route path="/teacher/assignments/:id/grade" element={<GradeSubmissions />} />
+                  <Route path="/teacher/quizzes/:id/results" element={<QuizResults />} />
                   <Route path="/teacher/assignments" element={<TeacherAssignments />} />
                 </Route>
 

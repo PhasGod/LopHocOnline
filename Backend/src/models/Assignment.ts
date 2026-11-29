@@ -18,14 +18,42 @@ const assignmentSchema = new Schema<IAssignmentDocument>(
       type: String,
       trim: true
     },
+    attachmentUrl: {
+      type: String,
+      trim: true
+    },
+    attachmentName: {
+      type: String,
+      trim: true
+    },
     dueDate: {
       type: Date,
       required: [true, 'Vui lòng thiết lập hạn nộp bài tập']
     },
     maxScore: {
       type: Number,
-      default: 100,
+      default: 10,
       min: [0, 'Điểm tối đa không thể nhỏ hơn 0']
+    },
+    passingScore: {
+      type: Number,
+      min: [0, 'Điểm đạt tối thiểu không thể nhỏ hơn 0']
+    },
+    isOpen: {
+      type: Boolean,
+      default: true
+    },
+    allowLateSubmission: {
+      type: Boolean,
+      default: true
+    },
+    visibility: {
+      type: String,
+      enum: {
+        values: ['public', 'private'],
+        message: 'Trạng thái hiển thị phải là public hoặc private'
+      },
+      default: 'private'
     }
   },
   {

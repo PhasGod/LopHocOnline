@@ -2,6 +2,8 @@ import { Router } from 'express';
 import {
   createAssignment,
   getAssignmentsByCourse,
+  updateAssignment,
+  deleteAssignment,
   submitAssignment,
   getSubmissionsByAssignment,
   gradeSubmission,
@@ -38,9 +40,11 @@ router
   .route('/submissions/:submissionId/grade')
   .put(protect, authorize('teacher', 'admin'), gradeSubmission);
 
-// Xem chi tiết bài tập theo ID
+// Xem chi tiết, cập nhật và xóa bài tập theo ID
 router
   .route('/:id')
-  .get(protect, getAssignmentById);
+  .get(protect, getAssignmentById)
+  .put(protect, authorize('teacher', 'admin'), updateAssignment)
+  .delete(protect, authorize('teacher', 'admin'), deleteAssignment);
 
 export default router;

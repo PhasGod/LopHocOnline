@@ -69,6 +69,42 @@ export const protect = async (
 };
 
 /**
+ * Middleware xác thực tùy chọn: nếu có Bearer Token hợp lệ thì gán req.user, không có hoặc không hợp lệ vẫn cho qua
+ */
+export const optionalProtect = async (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    let token: string | undefined;
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith('Bearer ')
+    ) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+
+    if (!token) {
+      return next();
+    }
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET || 'your_jwt_secret_key_123456'
+    ) as DecodedToken;
+
+    const currentUser = await User.findById(decoded.id).select('-password');
+    if (currentUser && !currentUser.isBlocked) {
+      req.user = currentUser;
+    }
+  } catch {
+    // Bỏ qua token không hợp lệ trên route public/optional
+  }
+  next();
+};
+
+/**
  * Middleware phân quyền theo vai trò (Role-based Authorization)
  * @param roles Danh sách các vai trò được phép truy cập
  */

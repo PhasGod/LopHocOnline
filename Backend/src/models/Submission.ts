@@ -25,6 +25,10 @@ const submissionSchema = new Schema<ISubmissionDocument>(
       type: Date,
       default: Date.now
     },
+    isLate: {
+      type: Boolean,
+      default: false
+    },
     grade: {
       type: Number,
       min: [0, 'Điểm số không thể nhỏ hơn 0']

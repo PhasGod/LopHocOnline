@@ -4,6 +4,79 @@ import Course from '../models/Course';
 import Submission from '../models/Submission';
 import Enrollment from '../models/Enrollment';
 import ErrorResponse from '../utils/errorResponse';
+import {
+  getEffectivePassingScore,
+  getLateMaxScore,
+  isAssignmentPassed,
+} from '../utils/gradeScale';
+import {
+  computeCourseProgressForEnrollments,
+  syncEnrollmentProgress,
+} from '../utils/progressHelper';
+import { IUserDocument, VisibilityStatus } from '../types';
+
+/**
+ * Kiểm tra quyền xem bài tập của khóa học (Admin, Giảng viên sở hữu, hoặc Học viên đã ghi danh)
+ */
+const ensureCourseContentAccess = async (
+  courseId: string,
+  user: IUserDocument | undefined
+): Promise<{
+  allowed: boolean;
+  isTeacherOrAdmin: boolean;
+  error?: ErrorResponse;
+}> => {
+  if (!user) {
+    return {
+      allowed: false,
+      isTeacherOrAdmin: false,
+      error: new ErrorResponse('Vui lòng đăng nhập để thực hiện hành động này', 401),
+    };
+  }
+
+  const course = await Course.findById(courseId).select('teacher');
+  if (!course) {
+    return {
+      allowed: false,
+      isTeacherOrAdmin: false,
+      error: new ErrorResponse(`Không tìm thấy khóa học với ID: ${courseId}`, 404),
+    };
+  }
+
+  const isAdmin = user.role === 'admin';
+  const isTeacherOwner = course.teacher.toString() === user._id.toString();
+  if (isAdmin || isTeacherOwner) {
+    return { allowed: true, isTeacherOrAdmin: true };
+  }
+
+  const enrollment = await Enrollment.findOne({
+    course: courseId,
+    student: user._id,
+  }).select('_id');
+
+  if (!enrollment) {
+    return {
+      allowed: false,
+      isTeacherOrAdmin: false,
+      error: new ErrorResponse(
+        'Bạn cần ghi danh vào khóa học này để xem danh sách bài tập',
+        403
+      ),
+    };
+  }
+
+  return { allowed: true, isTeacherOrAdmin: false };
+};
+
+/**
+ * Đồng bộ tiến độ cho toàn bộ học viên đang ghi danh trong khóa học
+ */
+const resyncCourseEnrollments = async (courseId: string): Promise<void> => {
+  const enrollments = await Enrollment.find({ course: courseId });
+  if (enrollments.length > 0) {
+    await computeCourseProgressForEnrollments(courseId, enrollments);
+  }
+};
 
 /**
  * @desc    Tạo bài tập mới cho khóa học (chỉ dành cho giảng viên sở hữu khóa học)
@@ -23,7 +96,18 @@ export const createAssignment = async (
     }
 
     const { courseId } = req.params;
-    const { title, instructions, dueDate, maxScore } = req.body;
+    const {
+      title,
+      instructions,
+      attachmentUrl,
+      attachmentName,
+      dueDate,
+      maxScore,
+      passingScore,
+      isOpen,
+      allowLateSubmission,
+      visibility,
+    } = req.body;
 
     if (!title || !dueDate) {
       return next(
@@ -62,23 +146,60 @@ export const createAssignment = async (
       );
     }
 
-    let parsedMaxScore = 100;
+    let parsedMaxScore = 10;
     if (maxScore !== undefined) {
       parsedMaxScore = Number(maxScore);
-      if (isNaN(parsedMaxScore) || parsedMaxScore < 0) {
+      if (isNaN(parsedMaxScore) || parsedMaxScore <= 0) {
         return next(
-          new ErrorResponse('Điểm tối đa (maxScore) phải là số không âm', 400)
+          new ErrorResponse('Điểm tối đa (maxScore) phải là số dương', 400)
         );
       }
     }
+
+    let parsedPassingScore = getEffectivePassingScore(parsedMaxScore);
+    if (passingScore !== undefined && passingScore !== null && passingScore !== '') {
+      parsedPassingScore = Number(passingScore);
+      if (
+        isNaN(parsedPassingScore) ||
+        parsedPassingScore < 0 ||
+        parsedPassingScore > parsedMaxScore
+      ) {
+        return next(
+          new ErrorResponse(
+            `Điểm đạt tối thiểu phải nằm trong khoảng 0 - ${parsedMaxScore}`,
+            400
+          )
+        );
+      }
+    }
+
+    const parsedVisibility: VisibilityStatus =
+      visibility === 'public' ? 'public' : 'private';
 
     const newAssignment = await Assignment.create({
       course: courseId,
       title: typeof title === 'string' ? title.trim() : title,
       instructions: typeof instructions === 'string' ? instructions.trim() : instructions,
+      attachmentUrl:
+        typeof attachmentUrl === 'string' && attachmentUrl.trim()
+          ? attachmentUrl.trim()
+          : undefined,
+      attachmentName:
+        typeof attachmentName === 'string' && attachmentName.trim()
+          ? attachmentName.trim()
+          : undefined,
       dueDate: parsedDueDate,
-      maxScore: parsedMaxScore
+      maxScore: parsedMaxScore,
+      passingScore: parsedPassingScore,
+      isOpen: typeof isOpen === 'boolean' ? isOpen : true,
+      allowLateSubmission:
+        typeof allowLateSubmission === 'boolean' ? allowLateSubmission : true,
+      visibility: parsedVisibility,
     });
+
+    if (parsedVisibility === 'public') {
+      await resyncCourseEnrollments(String(courseId));
+    }
 
     res.status(201).json({
       success: true,
@@ -101,19 +222,74 @@ export const getAssignmentsByCourse = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { courseId } = req.params;
+    const courseId = String(req.params.courseId);
 
-    // Kiểm tra khóa học tồn tại
-    const course = await Course.findById(courseId);
-    if (!course) {
-      return next(
-        new ErrorResponse(`Không tìm thấy khóa học với ID: ${courseId}`, 404)
-      );
+    const access = await ensureCourseContentAccess(courseId, req.user);
+    if (!access.allowed && access.error) {
+      return next(access.error);
     }
 
-    const assignments = await Assignment.find({ course: courseId }).sort({
+    const filter: Record<string, unknown> = { course: courseId };
+    if (!access.isTeacherOrAdmin) {
+      filter.visibility = { $ne: 'private' };
+    }
+
+    const assignments = await Assignment.find(filter).sort({
       createdAt: -1
     });
+
+    if (access.isTeacherOrAdmin && assignments.length > 0) {
+      const assignmentIds = assignments.map((a) => a._id);
+      const stats = await Submission.aggregate<{
+        _id: unknown;
+        submissionCount: number;
+        gradedCount: number;
+      }>([
+        { $match: { assignment: { $in: assignmentIds } } },
+        {
+          $group: {
+            _id: '$assignment',
+            submissionCount: { $sum: 1 },
+            gradedCount: {
+              $sum: {
+                $cond: [{ $ne: [{ $ifNull: ['$grade', null] }, null] }, 1, 0],
+              },
+            },
+          },
+        },
+      ]);
+
+      const statsMap = new Map<
+        string,
+        { submissionCount: number; gradedCount: number; ungradedCount: number }
+      >();
+      for (const item of stats) {
+        statsMap.set(String(item._id), {
+          submissionCount: item.submissionCount,
+          gradedCount: item.gradedCount,
+          ungradedCount: item.submissionCount - item.gradedCount,
+        });
+      }
+
+      const enriched = assignments.map((asm) => {
+        const st = statsMap.get(asm._id.toString()) || {
+          submissionCount: 0,
+          gradedCount: 0,
+          ungradedCount: 0,
+        };
+        return {
+          ...asm.toObject(),
+          ...st,
+        };
+      });
+
+      res.status(200).json({
+        success: true,
+        count: enriched.length,
+        data: enriched,
+      });
+      return;
+    }
 
     res.status(200).json({
       success: true,
@@ -162,6 +338,18 @@ export const submitAssignment = async (
       );
     }
 
+    if (assignment.visibility === 'private') {
+      return next(
+        new ErrorResponse('Bài tập này hiện đang ở chế độ riêng tư, chưa mở cho học viên', 403)
+      );
+    }
+
+    if (assignment.isOpen === false) {
+      return next(
+        new ErrorResponse('Bài tập này đã được giảng viên đóng, không nhận bài nộp', 400)
+      );
+    }
+
     // Kiểm tra sinh viên đã ghi danh vào khóa học này chưa
     const isEnrolled = await Enrollment.findOne({
       course: assignment.course,
@@ -177,6 +365,20 @@ export const submitAssignment = async (
       );
     }
 
+    // Kiểm tra hạn nộp & chính sách nộp trễ
+    const nowCheck = new Date();
+    if (
+      nowCheck > new Date(assignment.dueDate) &&
+      assignment.allowLateSubmission === false
+    ) {
+      return next(
+        new ErrorResponse(
+          'Bài tập đã quá hạn nộp và giảng viên không cho phép nộp trễ',
+          400
+        )
+      );
+    }
+
     // Kiểm tra bài nộp trước đó của sinh viên này cho bài tập hiện tại
     let submission = await Submission.findOne({
       assignment: assignmentId,
@@ -188,20 +390,49 @@ export const submitAssignment = async (
     const trimmedFileUrl =
       typeof fileUrl === 'string' ? fileUrl.trim() : fileUrl;
 
+    const now = new Date();
+    const isLate = now > new Date(assignment.dueDate);
+
     if (submission) {
-      // Cho phép cập nhật lại bài nộp đã có (upsert/update)
+      // Nếu bài đã được chấm Đạt (>= passingScore) thì khóa không cho nộp lại
+      if (
+        isAssignmentPassed(
+          submission.grade,
+          assignment.maxScore,
+          assignment.passingScore
+        )
+      ) {
+        return next(
+          new ErrorResponse(
+            'Bạn đã đạt bài tập này nên không thể nộp lại',
+            400
+          )
+        );
+      }
+
+      // Cho phép nộp lại khi chưa chấm hoặc chưa đạt: reset điểm/nhận xét cũ để chờ chấm lại
       if (textContent !== undefined) {
         submission.textContent = trimmedTextContent;
       }
       if (fileUrl !== undefined) {
         submission.fileUrl = trimmedFileUrl;
       }
-      submission.submittedAt = new Date();
+      submission.submittedAt = now;
+      submission.isLate = isLate;
+      submission.grade = undefined;
+      submission.feedback = undefined;
       await submission.save();
+
+      await syncEnrollmentProgress(
+        req.user._id.toString(),
+        assignment.course.toString()
+      );
 
       res.status(200).json({
         success: true,
-        message: 'Cập nhật bài nộp thành công',
+        message: isLate
+          ? 'Cập nhật bài nộp thành công (Ghi nhận nộp trễ)'
+          : 'Cập nhật bài nộp thành công',
         data: submission
       });
     } else {
@@ -211,12 +442,15 @@ export const submitAssignment = async (
         student: req.user._id,
         textContent: trimmedTextContent,
         fileUrl: trimmedFileUrl,
-        submittedAt: new Date()
+        submittedAt: now,
+        isLate
       });
 
       res.status(201).json({
         success: true,
-        message: 'Nộp bài tập thành công',
+        message: isLate
+          ? 'Nộp bài tập thành công (Ghi nhận nộp trễ)'
+          : 'Nộp bài tập thành công',
         data: submission
       });
     }
@@ -351,24 +585,39 @@ export const gradeSubmission = async (
       );
     }
 
-    if (assignment.maxScore !== undefined && parsedGrade > assignment.maxScore) {
+    const isLate =
+      Boolean(submission.isLate) ||
+      new Date(submission.submittedAt) > new Date(assignment.dueDate);
+    const allowedMaxScore = isLate
+      ? getLateMaxScore(assignment.maxScore)
+      : assignment.maxScore;
+
+    if (allowedMaxScore !== undefined && parsedGrade > allowedMaxScore) {
       return next(
         new ErrorResponse(
-          `Điểm số không được vượt quá điểm tối đa (${assignment.maxScore})`,
+          isLate
+            ? `Bài nộp trễ bị giới hạn tối đa 90% điểm (${allowedMaxScore}/${assignment.maxScore})`
+            : `Điểm số không được vượt quá điểm tối đa (${assignment.maxScore})`,
           400
         )
       );
     }
 
+    submission.isLate = isLate;
     submission.grade = parsedGrade;
     if (feedback !== undefined) {
       submission.feedback = typeof feedback === 'string' ? feedback.trim() : feedback;
     }
     await submission.save();
 
+    await syncEnrollmentProgress(
+      submission.student.toString(),
+      course._id.toString()
+    );
+
     const populatedSubmission = await Submission.findById(submission._id)
       .populate('student', 'name email avatar')
-      .populate('assignment', 'title maxScore');
+      .populate('assignment', 'title maxScore passingScore dueDate');
 
     res.status(200).json({
       success: true,
@@ -400,9 +649,279 @@ export const getAssignmentById = async (
       );
     }
 
+    const courseId =
+      typeof assignment.course === 'object' && assignment.course && '_id' in assignment.course
+        ? String((assignment.course as { _id: unknown })._id)
+        : String(assignment.course);
+
+    const access = await ensureCourseContentAccess(courseId, req.user);
+    if (!access.allowed && access.error) {
+      return next(access.error);
+    }
+
+    if (!access.isTeacherOrAdmin && assignment.visibility === 'private') {
+      return next(
+        new ErrorResponse('Bài tập này hiện đang ở chế độ riêng tư', 403)
+      );
+    }
+
+    if (access.isTeacherOrAdmin) {
+      const submissionCount = await Submission.countDocuments({ assignment: id });
+      res.status(200).json({
+        success: true,
+        data: {
+          ...assignment.toObject(),
+          submissionCount,
+        },
+      });
+      return;
+    }
+
     res.status(200).json({
       success: true,
       data: assignment
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Cập nhật thông tin bài tập (Giảng viên sở hữu hoặc Admin)
+ * @route   PUT /api/assignments/:id
+ * @access  Private (Teacher owner, Admin)
+ */
+export const updateAssignment = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      return next(
+        new ErrorResponse('Vui lòng đăng nhập để thực hiện hành động này', 401)
+      );
+    }
+
+    const id = String(req.params.id);
+    const assignment = await Assignment.findById(id);
+    if (!assignment) {
+      return next(
+        new ErrorResponse(`Không tìm thấy bài tập với ID: ${id}`, 404)
+      );
+    }
+
+    const course = await Course.findById(assignment.course);
+    if (!course) {
+      return next(new ErrorResponse('Không tìm thấy khóa học chứa bài tập này', 404));
+    }
+
+    const isTeacherOwner = course.teacher.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'admin';
+    if (!isTeacherOwner && !isAdmin) {
+      return next(
+        new ErrorResponse('Bạn không có quyền chỉnh sửa bài tập này', 403)
+      );
+    }
+
+    const submissionCount = await Submission.countDocuments({ assignment: id });
+    const {
+      title,
+      instructions,
+      attachmentUrl,
+      attachmentName,
+      dueDate,
+      maxScore,
+      passingScore,
+      isOpen,
+      allowLateSubmission,
+      visibility,
+    } = req.body;
+
+    if (
+      submissionCount > 0 &&
+      maxScore !== undefined &&
+      Number(maxScore) !== assignment.maxScore
+    ) {
+      return next(
+        new ErrorResponse(
+          'Không thể thay đổi thang điểm tối đa (maxScore) sau khi đã có sinh viên nộp bài',
+          400
+        )
+      );
+    }
+
+    let nextMaxScore = assignment.maxScore;
+    if (maxScore !== undefined) {
+      const parsedMax = Number(maxScore);
+      if (isNaN(parsedMax) || parsedMax <= 0) {
+        return next(new ErrorResponse('Điểm tối đa phải là số dương', 400));
+      }
+      nextMaxScore = parsedMax;
+    }
+
+    let nextPassingScore = assignment.passingScore;
+    let passingScoreChanged = false;
+    if (passingScore !== undefined) {
+      if (passingScore === null || passingScore === '') {
+        nextPassingScore = getEffectivePassingScore(nextMaxScore);
+      } else {
+        const parsedPass = Number(passingScore);
+        if (isNaN(parsedPass) || parsedPass < 0 || parsedPass > nextMaxScore) {
+          return next(
+            new ErrorResponse(
+              `Điểm đạt tối thiểu phải nằm trong khoảng 0 - ${nextMaxScore}`,
+              400
+            )
+          );
+        }
+        nextPassingScore = parsedPass;
+      }
+      passingScoreChanged = nextPassingScore !== assignment.passingScore;
+    } else if (nextMaxScore !== assignment.maxScore) {
+      nextPassingScore = getEffectivePassingScore(nextMaxScore);
+      passingScoreChanged = true;
+    }
+
+    let dueDateChanged = false;
+    if (dueDate !== undefined) {
+      const parsedDueDate = new Date(dueDate);
+      if (isNaN(parsedDueDate.getTime())) {
+        return next(new ErrorResponse('Hạn nộp bài tập (dueDate) không hợp lệ', 400));
+      }
+      dueDateChanged = parsedDueDate.getTime() !== new Date(assignment.dueDate).getTime();
+      assignment.dueDate = parsedDueDate;
+    }
+
+    if (title !== undefined) {
+      if (typeof title !== 'string' || !title.trim()) {
+        return next(new ErrorResponse('Tiêu đề bài tập không được để trống', 400));
+      }
+      assignment.title = title.trim();
+    }
+
+    if (instructions !== undefined) {
+      assignment.instructions =
+        typeof instructions === 'string' ? instructions.trim() : instructions;
+    }
+
+    if (attachmentUrl !== undefined) {
+      assignment.attachmentUrl =
+        typeof attachmentUrl === 'string' && attachmentUrl.trim()
+          ? attachmentUrl.trim()
+          : undefined;
+    }
+
+    if (attachmentName !== undefined) {
+      assignment.attachmentName =
+        typeof attachmentName === 'string' && attachmentName.trim()
+          ? attachmentName.trim()
+          : undefined;
+    }
+
+    if (typeof isOpen === 'boolean') {
+      assignment.isOpen = isOpen;
+    }
+
+    if (typeof allowLateSubmission === 'boolean') {
+      assignment.allowLateSubmission = allowLateSubmission;
+    }
+
+    let visibilityChanged = false;
+    if (visibility !== undefined) {
+      if (visibility !== 'public' && visibility !== 'private') {
+        return next(
+          new ErrorResponse('Trạng thái hiển thị phải là public hoặc private', 400)
+        );
+      }
+      visibilityChanged = visibility !== assignment.visibility;
+      assignment.visibility = visibility;
+    }
+
+    assignment.maxScore = nextMaxScore;
+    assignment.passingScore = nextPassingScore;
+    await assignment.save();
+
+    // Nếu sửa hạn nộp khi đã có bài nộp -> tính lại isLate cho toàn bộ bài đã nộp
+    if (dueDateChanged && submissionCount > 0) {
+      const subs = await Submission.find({ assignment: id });
+      const newDueTime = new Date(assignment.dueDate).getTime();
+      const bulkOps = subs.map((s) => ({
+        updateOne: {
+          filter: { _id: s._id },
+          update: { $set: { isLate: new Date(s.submittedAt).getTime() > newDueTime } },
+        },
+      }));
+      if (bulkOps.length > 0) {
+        await Submission.bulkWrite(bulkOps);
+      }
+    }
+
+    if (visibilityChanged || passingScoreChanged) {
+      await resyncCourseEnrollments(course._id.toString());
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Cập nhật bài tập thành công',
+      data: {
+        ...assignment.toObject(),
+        submissionCount,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Xóa bài tập và toàn bộ bài nộp liên quan (Giảng viên sở hữu hoặc Admin)
+ * @route   DELETE /api/assignments/:id
+ * @access  Private (Teacher owner, Admin)
+ */
+export const deleteAssignment = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      return next(
+        new ErrorResponse('Vui lòng đăng nhập để thực hiện hành động này', 401)
+      );
+    }
+
+    const id = String(req.params.id);
+    const assignment = await Assignment.findById(id);
+    if (!assignment) {
+      return next(
+        new ErrorResponse(`Không tìm thấy bài tập với ID: ${id}`, 404)
+      );
+    }
+
+    const course = await Course.findById(assignment.course);
+    if (!course) {
+      return next(new ErrorResponse('Không tìm thấy khóa học chứa bài tập này', 404));
+    }
+
+    const isTeacherOwner = course.teacher.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'admin';
+    if (!isTeacherOwner && !isAdmin) {
+      return next(
+        new ErrorResponse('Bạn không có quyền xóa bài tập này', 403)
+      );
+    }
+
+    const deletedSubmissions = await Submission.deleteMany({ assignment: id });
+    await assignment.deleteOne();
+    await resyncCourseEnrollments(course._id.toString());
+
+    res.status(200).json({
+      success: true,
+      message: 'Xóa bài tập thành công',
+      data: {
+        deletedSubmissionsCount: deletedSubmissions.deletedCount || 0,
+      },
     });
   } catch (error) {
     next(error);
@@ -431,7 +950,7 @@ export const getMySubmission = async (
     const submission = await Submission.findOne({
       assignment: assignmentId,
       student: req.user._id
-    }).populate('assignment', 'title maxScore dueDate');
+    }).populate('assignment', 'title maxScore passingScore dueDate');
 
     res.status(200).json({
       success: true,

@@ -4,6 +4,13 @@ import { studentApi } from '../../api/studentApi';
 import { uploadApi } from '../../api/uploadApi';
 import type { Assignment, Submission, Course } from '../../types';
 import {
+  convertScale10ToScale4,
+  convertToScale10,
+  getEffectivePassingScore,
+  getLateMaxScore,
+  isAssignmentPassed,
+} from '../../utils/gradeScale';
+import {
   ArrowLeft,
   Calendar,
   Award,
@@ -22,6 +29,7 @@ import {
   Upload,
   Trash2,
   X,
+  Lock,
 } from 'lucide-react';
 
 export const AssignmentDetail: React.FC = () => {
@@ -229,6 +237,26 @@ export const AssignmentDetail: React.FC = () => {
   const dueDate = assignment.dueDate ? new Date(assignment.dueDate) : null;
   const isOverdue = dueDate ? dueDate.getTime() < currentTime : false;
   const isGraded = submission && typeof submission.grade === 'number';
+  const passingScore = getEffectivePassingScore(
+    assignment.maxScore,
+    assignment.passingScore
+  );
+  const lateMaxScore = getLateMaxScore(assignment.maxScore);
+  const passed = isGraded
+    ? isAssignmentPassed(
+        submission.grade,
+        assignment.maxScore,
+        assignment.passingScore
+      )
+    : false;
+  const score10 = isGraded
+    ? convertToScale10(submission.grade!, assignment.maxScore)
+    : null;
+  const scale4 = score10 !== null ? convertScale10ToScale4(score10) : null;
+  const isLateSubmission = Boolean(
+    submission?.isLate ||
+      (submission && dueDate && new Date(submission.submittedAt) > dueDate)
+  );
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn">
@@ -288,11 +316,13 @@ export const AssignmentDetail: React.FC = () => {
             </h1>
           </div>
 
-          {/* Badge thang điểm tối đa */}
+          {/* Badge thang điểm tối đa & điểm đạt */}
           <div className="flex items-center space-x-2 bg-gradient-to-r from-violet-50 to-indigo-50 border border-indigo-100 px-4 py-2.5 rounded-2xl self-start">
             <Award className="w-5 h-5 text-indigo-600 flex-shrink-0" />
             <div className="flex flex-col text-right">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase">Thang điểm tối đa</span>
+              <span className="text-[11px] font-semibold text-slate-400 uppercase">
+                Thang điểm {assignment.maxScore} · Đạt từ {passingScore}
+              </span>
               <span className="text-lg font-black text-indigo-700 leading-tight">
                 {assignment.maxScore} điểm
               </span>
@@ -321,7 +351,11 @@ export const AssignmentDetail: React.FC = () => {
               }`}
             >
               <Clock className="w-3.5 h-3.5 mr-1.5" />
-              <span>{isOverdue ? 'Đã hết hạn nộp bài' : 'Đang trong thời hạn nộp'}</span>
+              <span>
+                {isOverdue
+                  ? `Quá hạn (Nộp trễ tối đa ${lateMaxScore}/${assignment.maxScore} điểm)`
+                  : 'Đang trong thời hạn nộp'}
+              </span>
             </div>
           )}
         </div>
@@ -335,47 +369,129 @@ export const AssignmentDetail: React.FC = () => {
           <div className="bg-slate-50/70 p-5 rounded-2xl border border-slate-100 text-slate-700 leading-relaxed text-sm whitespace-pre-line">
             {assignment.instructions || 'Giảng viên chưa cung cấp hướng dẫn văn bản cho bài tập này.'}
           </div>
+
+          {assignment.attachmentUrl && (
+            <div className="mt-4">
+              <a
+                href={assignment.attachmentUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition"
+              >
+                <Paperclip className="w-4 h-4 mr-2" />
+                {assignment.attachmentName || 'Xem tài liệu đề bài đính kèm'}
+                <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
+              </a>
+            </div>
+          )}
         </div>
       </div>
 
       {/* KHỐI 2: KHỐI KẾT QUẢ CHẤM ĐIỂM & NHẬN XÉT CỦA GIẢNG VIÊN (NỔI BẬT) */}
       {isGraded ? (
-        <div className="bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-100/50 rounded-3xl border-2 border-emerald-300 p-6 sm:p-8 shadow-lg shadow-emerald-100/60 mb-8 animate-fadeIn">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-6 border-b border-emerald-200/80">
+        <div
+          className={`rounded-3xl border-2 p-6 sm:p-8 shadow-lg mb-8 animate-fadeIn ${
+            passed
+              ? 'bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-100/50 border-emerald-300 shadow-emerald-100/60'
+              : 'bg-gradient-to-br from-rose-50 via-red-50 to-rose-100/50 border-rose-300 shadow-rose-100/60'
+          }`}
+        >
+          <div
+            className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-6 border-b ${
+              passed ? 'border-emerald-200/80' : 'border-rose-200/80'
+            }`}
+          >
             <div>
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider mb-2 shadow-sm">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Kết quả đánh giá</span>
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span
+                  className={`inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm text-white ${
+                    passed ? 'bg-emerald-600' : 'bg-rose-600'
+                  }`}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{passed ? 'Kết quả: Đạt' : 'Kết quả: Không đạt'}</span>
+                </span>
+                {isLateSubmission && (
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                    Nộp trễ (Tối đa 90%)
+                  </span>
+                )}
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-emerald-950">
-                Bài làm đã được chấm điểm!
+
+              <h2
+                className={`text-xl sm:text-2xl font-black ${
+                  passed ? 'text-emerald-950' : 'text-rose-700'
+                }`}
+              >
+                {passed ? 'Chúc mừng, bài làm đã đạt yêu cầu!' : 'Không đạt — Cần làm và nộp lại'}
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-emerald-800">
-                Giảng viên đã hoàn tất việc xem xét và cho điểm bài nộp của bạn.
+              <p
+                className={`mt-1 text-xs sm:text-sm ${
+                  passed ? 'text-emerald-800' : 'text-rose-700'
+                }`}
+              >
+                {passed
+                  ? 'Bài tập này đã được tính hoàn thành vào tiến độ khóa học của bạn.'
+                  : `Điểm đạt tối thiểu là ${passingScore}/${assignment.maxScore} (40%). Bạn có thể chỉnh sửa và nộp lại ở bên dưới.`}
               </p>
             </div>
 
-            {/* Huy hiệu điểm số khổng lồ nổi bật */}
-            <div className="flex items-center space-x-3 bg-white p-4 rounded-2xl border border-emerald-200 shadow-md">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center font-black text-2xl shadow-inner">
+            {/* Huy hiệu điểm số hệ 10 & quy đổi hệ 4 */}
+            <div
+              className={`flex items-center space-x-3 bg-white p-4 rounded-2xl border shadow-md ${
+                passed ? 'border-emerald-200' : 'border-rose-200'
+              }`}
+            >
+              <div
+                className={`w-14 h-14 rounded-2xl text-white flex items-center justify-center font-black text-2xl shadow-inner ${
+                  passed
+                    ? 'bg-gradient-to-tr from-emerald-500 to-teal-600'
+                    : 'bg-gradient-to-tr from-rose-500 to-red-600'
+                }`}
+              >
                 {submission.grade}
               </div>
               <div className="flex flex-col">
-                <span className="text-xs font-semibold text-slate-400 uppercase">Thang điểm</span>
+                <span className="text-xs font-semibold text-slate-400 uppercase">
+                  Hệ 10: {score10}/10
+                </span>
                 <span className="text-lg font-black text-slate-800">
                   / {assignment.maxScore} Điểm
                 </span>
+                {scale4 && (
+                  <span
+                    className={`text-xs font-bold ${
+                      passed ? 'text-emerald-700' : 'text-rose-600'
+                    }`}
+                  >
+                    Hệ 4: {scale4.gpa4.toFixed(1)} / 4.0 ({scale4.letterGrade})
+                  </span>
+                )}
               </div>
             </div>
           </div>
 
           {/* Lời nhận xét (Feedback) từ giảng viên */}
           <div className="mt-6">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-900 mb-2 flex items-center">
-              <MessageSquare className="w-4 h-4 mr-1.5 text-emerald-700" />
+            <h4
+              className={`text-xs font-bold uppercase tracking-wider mb-2 flex items-center ${
+                passed ? 'text-emerald-900' : 'text-rose-900'
+              }`}
+            >
+              <MessageSquare
+                className={`w-4 h-4 mr-1.5 ${
+                  passed ? 'text-emerald-700' : 'text-rose-700'
+                }`}
+              />
               Lời nhận xét từ Giảng viên:
             </h4>
-            <div className="bg-white/90 p-5 rounded-2xl border border-emerald-200 text-emerald-950 text-sm sm:text-base leading-relaxed italic shadow-inner">
+            <div
+              className={`bg-white/90 p-5 rounded-2xl border text-sm sm:text-base leading-relaxed italic shadow-inner ${
+                passed
+                  ? 'border-emerald-200 text-emerald-950'
+                  : 'border-rose-200 text-rose-950'
+              }`}
+            >
               {submission.feedback ? (
                 `“${submission.feedback}”`
               ) : (
@@ -393,7 +509,14 @@ export const AssignmentDetail: React.FC = () => {
             <Clock className="w-6 h-6 animate-pulse" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-blue-900">Bài làm đang chờ giảng viên chấm điểm</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-base font-bold text-blue-900">Bài làm đang chờ giảng viên chấm điểm</h3>
+              {isLateSubmission && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                  Trễ
+                </span>
+              )}
+            </div>
             <p className="mt-0.5 text-xs sm:text-sm text-blue-700">
               Bạn đã nộp bài vào lúc{' '}
               <strong className="font-semibold">
@@ -413,20 +536,59 @@ export const AssignmentDetail: React.FC = () => {
               {submission ? 'Bài nộp của bạn' : 'Nộp bài tập'}
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-slate-500">
-              {submission
-                ? 'Bạn có thể chỉnh sửa và cập nhật lại bài làm nếu cần.'
+              {passed
+                ? 'Bài tập đã được chấm Đạt nên hệ thống đã khóa nộp lại.'
+                : submission
+                ? isOverdue
+                  ? 'Bạn có thể nộp lại bài làm, nhưng do đã quá hạn nên bài nộp lại sẽ bị đánh dấu "Trễ" (tối đa 90% điểm).'
+                  : 'Bạn có thể chỉnh sửa và cập nhật lại bài làm nếu cần.'
                 : 'Nhập nội dung trả lời văn bản hoặc đính kèm đường dẫn tệp tài liệu bài làm.'}
             </p>
           </div>
 
           {submission && (
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-              Đã nộp bài
-            </span>
+            <div className="flex items-center gap-2">
+              {isLateSubmission && (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                  Trễ
+                </span>
+              )}
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                Đã nộp bài
+              </span>
+            </div>
           )}
         </div>
 
+        {passed ? (
+          <div className="p-6 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex items-center space-x-3 text-emerald-900">
+            <Lock className="w-5 h-5 text-emerald-600 shrink-0" />
+            <div className="text-sm">
+              <p className="font-bold">Đã khóa nộp lại bài</p>
+              <p className="text-xs text-emerald-700 mt-0.5">
+                Bạn đã đạt {submission?.grade}/{assignment.maxScore} điểm (hệ 4: {scale4?.gpa4.toFixed(1)} · {scale4?.letterGrade}). Không cần nộp lại bài tập này.
+              </p>
+            </div>
+          </div>
+        ) : assignment.isOpen === false ||
+          (isOverdue && assignment.allowLateSubmission === false) ? (
+          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex items-center space-x-3 text-slate-700">
+            <Lock className="w-5 h-5 text-slate-500 shrink-0" />
+            <div className="text-sm">
+              <p className="font-bold">
+                {assignment.isOpen === false
+                  ? 'Bài tập đã được giảng viên đóng'
+                  : 'Bài tập đã quá hạn nộp'}
+              </p>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {assignment.isOpen === false
+                  ? 'Giảng viên đã ngừng nhận bài nộp cho bài tập này.'
+                  : 'Giảng viên không cho phép nộp trễ sau hạn chót.'}
+              </p>
+            </div>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* 1. Textarea nhập nội dung trả lời */}
           <div>
@@ -594,6 +756,7 @@ export const AssignmentDetail: React.FC = () => {
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

@@ -81,26 +81,129 @@ export interface Course {
   updatedAt?: string;
 }
 
+export type VisibilityStatus = 'public' | 'private';
+
 // Interface Bài tập (Assignment)
 export interface Assignment {
   _id: string;
   course: Pick<Course, '_id' | 'title'> | Course | string;
   title: string;
   instructions?: string;
+  attachmentUrl?: string;
+  attachmentName?: string;
   dueDate: string;
   maxScore: number;
+  passingScore?: number;
+  isOpen?: boolean;
+  allowLateSubmission?: boolean;
+  visibility?: VisibilityStatus;
+  submissionCount?: number;
+  gradedCount?: number;
+  ungradedCount?: number;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export type QuizQuestionType = 'single_choice' | 'multiple_choice';
+
+export interface QuizOption {
+  _id?: string;
+  text: string;
+  isCorrect?: boolean;
+}
+
+export interface QuizQuestion {
+  _id?: string;
+  questionText: string;
+  type: QuizQuestionType;
+  options: QuizOption[];
+  points: number;
+  explanation?: string;
+}
+
+export interface Quiz {
+  _id: string;
+  course: Pick<Course, '_id' | 'title'> | Course | string;
+  title: string;
+  description?: string;
+  dueDate?: string | null;
+  timeLimitMinutes?: number | null;
+  maxAttempts: number;
+  maxScore: number;
+  passingScore?: number;
+  isOpen: boolean;
+  visibility: VisibilityStatus;
+  questions: QuizQuestion[];
+  questionsCount?: number;
+  attemptCount?: number;
+  uniqueStudentsCount?: number;
+  myAttemptsCount?: number;
+  myBestScore?: number | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface QuizAnswerRecord {
+  questionId: string;
+  selectedOptionIds: string[];
+  isCorrect: boolean;
+  pointsEarned: number;
+}
+
+export interface QuizAttempt {
+  _id: string;
+  quiz: Quiz | string;
+  student: Pick<User, '_id' | 'name' | 'email' | 'avatar'> | User | string;
+  answers: QuizAnswerRecord[];
+  score: number;
+  maxScore: number;
+  startedAt?: string;
+  submittedAt: string;
+  isAutoSubmitted?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type EnrollmentStatus = 'in_progress' | 'completed';
+
+export interface CourseProgressSummary {
+  progressPercent: number;
+  completedMaterialsCount: number;
+  totalMaterialsCount: number;
+  passedAssignmentsCount: number;
+  totalAssignmentsCount: number;
+  status: EnrollmentStatus;
+  completedAt: string | null;
+  averageScore10: number | null;
+  gpa4: number | null;
+  letterGrade: string | null;
+  gradedAssignmentsCount: number;
 }
 
 // Interface Đăng ký khóa học (Enrollment)
 export interface Enrollment {
   _id: string;
-  student: Pick<User, '_id' | 'name' | 'email'> | User | string;
+  student: Pick<User, '_id' | 'name' | 'email' | 'avatar'> | User | string;
   course: Course | string;
   enrolledAt: string;
+  completedMaterials?: string[];
+  status?: EnrollmentStatus;
+  completedAt?: string | null;
+  progress?: CourseProgressSummary;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface CourseDetailMeta {
+  isEnrolled: boolean;
+  canAccessContent: boolean;
+  totalMaterialsCount: number;
+  enrollment: Enrollment | null;
+}
+
+export interface CourseDetailPayload {
+  course: Course;
+  meta: CourseDetailMeta;
 }
 
 // Interface Bài nộp (Submission)
@@ -111,6 +214,7 @@ export interface Submission {
   fileUrl?: string;
   textContent?: string;
   submittedAt: string;
+  isLate?: boolean;
   grade?: number;
   feedback?: string;
   createdAt?: string;
@@ -118,11 +222,12 @@ export interface Submission {
 }
 
 // Cấu trúc Response chung từ Backend
-export interface ApiResponse<T = unknown> {
+export interface ApiResponse<T = unknown, M = unknown> {
   status?: string;
   success?: boolean;
   count?: number;
   data: T;
+  meta?: M;
   message?: string;
   error?: string;
 }

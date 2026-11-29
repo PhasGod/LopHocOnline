@@ -5,7 +5,12 @@ import type {
   Enrollment,
   Submission,
   Category,
+  Quiz,
+  QuizAttempt,
+  QuizQuestion,
   ApiResponse,
+  CourseDetailMeta,
+  CourseDetailPayload,
 } from '../types';
 
 /**
@@ -37,6 +42,40 @@ export const studentApi = {
    */
   getCourseById: async (courseId: string): Promise<Course> => {
     const response = await axiosClient.get<ApiResponse<Course>>(`/courses/${courseId}`);
+    return response.data.data;
+  },
+
+  /**
+   * Lấy chi tiết khóa học kèm trạng thái ghi danh & tiến độ học tập
+   * GET /api/courses/:id
+   */
+  getCourseDetailWithAccess: async (courseId: string): Promise<CourseDetailPayload> => {
+    const response = await axiosClient.get<ApiResponse<Course, CourseDetailMeta>>(
+      `/courses/${courseId}`
+    );
+    const course = response.data.data;
+    const meta: CourseDetailMeta = response.data.meta || {
+      isEnrolled: false,
+      canAccessContent: true,
+      totalMaterialsCount: course.materials?.length || 0,
+      enrollment: null,
+    };
+    return { course, meta };
+  },
+
+  /**
+   * Đánh dấu hoàn thành / bỏ hoàn thành một bài học (material)
+   * PATCH /api/enrollments/course/:courseId/materials/:materialId
+   */
+  toggleMaterialCompletion: async (
+    courseId: string,
+    materialId: string,
+    completed?: boolean
+  ): Promise<Enrollment> => {
+    const response = await axiosClient.patch<ApiResponse<Enrollment>>(
+      `/enrollments/course/${courseId}/materials/${materialId}`,
+      typeof completed === 'boolean' ? { completed } : {}
+    );
     return response.data.data;
   },
 
@@ -119,6 +158,57 @@ export const studentApi = {
     const response = await axiosClient.get<ApiResponse<Assignment>>(
       `/assignments/${assignmentId}`
     );
+    return response.data.data;
+  },
+
+  /**
+   * Lấy danh sách bài Quiz của khóa học
+   * GET /api/quizzes/course/:courseId
+   */
+  getQuizzes: async (courseId: string): Promise<Quiz[]> => {
+    const response = await axiosClient.get<ApiResponse<Quiz[]>>(
+      `/quizzes/course/${courseId}`
+    );
+    return response.data?.data || [];
+  },
+
+  /**
+   * Lấy chi tiết bài Quiz
+   * GET /api/quizzes/:id
+   */
+  getQuizById: async (quizId: string): Promise<Quiz> => {
+    const response = await axiosClient.get<ApiResponse<Quiz>>(`/quizzes/${quizId}`);
+    return response.data.data;
+  },
+
+  /**
+   * Nộp bài làm Quiz
+   * POST /api/quizzes/:quizId/submit
+   */
+  submitQuiz: async (
+    quizId: string,
+    payload: {
+      answers: Array<{ questionId: string; selectedOptionIds: string[] }>;
+      startedAt?: string;
+      isAutoSubmitted?: boolean;
+    }
+  ): Promise<{ attempt: QuizAttempt; questionsReview: QuizQuestion[] }> => {
+    const response = await axiosClient.post<
+      ApiResponse<{ attempt: QuizAttempt; questionsReview: QuizQuestion[] }>
+    >(`/quizzes/${quizId}/submit`, payload);
+    return response.data.data;
+  },
+
+  /**
+   * Lấy lịch sử làm Quiz của bản thân
+   * GET /api/quizzes/:quizId/my-attempts
+   */
+  getMyQuizAttempts: async (
+    quizId: string
+  ): Promise<{ attempts: QuizAttempt[]; questionsReview: QuizQuestion[] }> => {
+    const response = await axiosClient.get<
+      ApiResponse<{ attempts: QuizAttempt[]; questionsReview: QuizQuestion[] }>
+    >(`/quizzes/${quizId}/my-attempts`);
     return response.data.data;
   },
 

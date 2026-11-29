@@ -18,6 +18,7 @@ import {
   X,
   AlertTriangle,
   FolderOpen,
+  Trophy,
 } from 'lucide-react';
 
 export const TeacherDashboard: React.FC = () => {
@@ -287,7 +288,7 @@ export const TeacherDashboard: React.FC = () => {
       {/* ================= MODAL XEM HỌC VIÊN ================= */}
       {selectedCourseForStudents && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div>
@@ -321,19 +322,23 @@ export const TeacherDashboard: React.FC = () => {
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100">
-                  <div className="pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wider flex justify-between">
-                    <span>Thông tin sinh viên</span>
-                    <span>Ngày ghi danh</span>
+                  <div className="pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wider grid grid-cols-12 gap-3">
+                    <span className="col-span-5">Thông tin sinh viên</span>
+                    <span className="col-span-4">Tiến độ &amp; Trạng thái</span>
+                    <span className="col-span-3 text-right">Điểm TB / Ghi danh</span>
                   </div>
                   {enrolledStudents.map((enrollment) => {
                     const student = enrollment.student;
                     const studentName = typeof student === 'object' && student ? student.name : 'Sinh viên';
                     const studentEmail = typeof student === 'object' && student ? student.email : '';
                     const avatar = typeof student === 'object' && student && 'avatar' in student ? student.avatar : undefined;
+                    const progress = enrollment.progress;
+                    const progressPercent = progress?.progressPercent ?? 0;
+                    const isCompleted = (progress?.status || enrollment.status) === 'completed';
 
                     return (
-                      <div key={enrollment._id} className="py-3.5 flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
+                      <div key={enrollment._id} className="py-3.5 grid grid-cols-12 gap-3 items-center">
+                        <div className="col-span-5 flex items-center space-x-3 min-w-0">
                           <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm shrink-0">
                             {avatar ? (
                               <img src={avatar} alt={studentName} className="w-full h-full rounded-full object-cover" />
@@ -341,14 +346,51 @@ export const TeacherDashboard: React.FC = () => {
                               studentName.charAt(0).toUpperCase()
                             )}
                           </div>
-                          <div>
-                            <p className="text-sm font-semibold text-slate-800">{studentName}</p>
-                            <p className="text-xs text-slate-500">{studentEmail}</p>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-slate-800 truncate">{studentName}</p>
+                            <p className="text-xs text-slate-500 truncate">{studentEmail}</p>
                           </div>
                         </div>
 
-                        <div className="text-right">
-                          <span className="text-xs text-slate-600">
+                        <div className="col-span-4">
+                          <div className="flex items-center justify-between text-xs mb-1">
+                            {isCompleted ? (
+                              <span className="inline-flex items-center font-bold text-emerald-700">
+                                <Trophy className="w-3 h-3 mr-1 text-emerald-600" />
+                                Đã hoàn thành
+                              </span>
+                            ) : (
+                              <span className="font-medium text-slate-600">Đang học</span>
+                            )}
+                            <span className={`font-bold ${isCompleted ? 'text-emerald-600' : 'text-indigo-600'}`}>
+                              {progressPercent}%
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${isCompleted ? 'bg-emerald-500' : 'bg-indigo-600'}`}
+                              style={{ width: `${progressPercent}%` }}
+                            />
+                          </div>
+                          {progress && (
+                            <p className="text-[11px] text-slate-400 mt-1">
+                              {progress.completedMaterialsCount}/{progress.totalMaterialsCount} bài · {progress.passedAssignmentsCount}/{progress.totalAssignmentsCount} BT đạt
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="col-span-3 text-right">
+                          {progress && progress.averageScore10 !== null ? (
+                            <p className="text-xs font-bold text-slate-800">
+                              {progress.averageScore10}/10{' '}
+                              <span className="text-indigo-600">
+                                ({progress.gpa4?.toFixed(1)} · {progress.letterGrade})
+                              </span>
+                            </p>
+                          ) : (
+                            <p className="text-xs text-slate-400 italic">Chưa có điểm</p>
+                          )}
+                          <span className="text-[11px] text-slate-400">
                             {enrollment.enrolledAt
                               ? new Date(enrollment.enrolledAt).toLocaleDateString('vi-VN')
                               : 'Vừa xong'}

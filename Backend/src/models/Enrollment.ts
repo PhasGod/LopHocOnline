@@ -16,6 +16,20 @@ const enrollmentSchema = new Schema<IEnrollmentDocument>(
     enrolledAt: {
       type: Date,
       default: Date.now
+    },
+    completedMaterials: [
+      {
+        type: Schema.Types.ObjectId
+      }
+    ],
+    status: {
+      type: String,
+      enum: ['in_progress', 'completed'],
+      default: 'in_progress'
+    },
+    completedAt: {
+      type: Date,
+      default: null
     }
   },
   {

@@ -1,7 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { studentApi } from '../../api/studentApi';
-import type { Course, Assignment, Material, Submission } from '../../types';
+import { useAuth } from '../../context/useAuth';
+import type {
+  Course,
+  Assignment,
+  Quiz,
+  Material,
+  Submission,
+  CourseDetailMeta,
+  Enrollment,
+} from '../../types';
+import {
+  convertScale10ToScale4,
+  convertToScale10,
+  getEffectivePassingScore,
+  isAssignmentPassed,
+} from '../../utils/gradeScale';
 import {
   BookOpen,
   FileText,
@@ -11,6 +26,7 @@ import {
   Calendar,
   Clock,
   CheckCircle2,
+  Circle,
   AlertCircle,
   ArrowLeft,
   Loader2,
@@ -19,6 +35,9 @@ import {
   Award,
   PlayCircle,
   Layers,
+  Lock,
+  Trophy,
+  HelpCircle,
 } from 'lucide-react';
 
 /**
@@ -37,40 +56,44 @@ const getYouTubeEmbedUrl = (url?: string): string | null => {
 export const CourseDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [course, setCourse] = useState<Course | null>(null);
+  const [courseMeta, setCourseMeta] = useState<CourseDetailMeta | null>(null);
+  const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [submissionMap, setSubmissionMap] = useState<Record<string, Submission | null>>({});
 
-  const [activeTab, setActiveTab] = useState<'materials' | 'assignments'>('materials');
+  const [activeTab, setActiveTab] = useState<'materials' | 'assignments' | 'quizzes'>('materials');
   const [selectedMaterialIndex, setSelectedMaterialIndex] = useState<number>(0);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isEnrolling, setIsEnrolling] = useState<boolean>(false);
+  const [togglingMaterialId, setTogglingMaterialId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [currentTime] = useState<number>(() => Date.now());
 
-  // 1. Tải thông tin khóa học và danh sách bài tập
-  useEffect(() => {
-    let isMounted = true;
+  const fetchCourseData = useCallback(async () => {
+    if (!id) return;
+    setIsLoading(true);
+    setErrorMessage(null);
 
-    const fetchCourseData = async () => {
-      if (!id) return;
-      setIsLoading(true);
-      setErrorMessage(null);
+    try {
+      const { course: courseData, meta } = await studentApi.getCourseDetailWithAccess(id);
+      setCourse(courseData);
+      setCourseMeta(meta);
+      setEnrollment(meta.enrollment);
 
-      try {
-        const [courseData, assignmentList] = await Promise.all([
-          studentApi.getCourseById(id),
+      if (meta.canAccessContent) {
+        const [assignmentList, quizList] = await Promise.all([
           studentApi.getAssignments(id),
+          studentApi.getQuizzes(id).catch(() => []),
         ]);
+        setAssignments(assignmentList);
+        setQuizzes(quizList);
 
-        if (isMounted) {
-          setCourse(courseData);
-          setAssignments(assignmentList);
-        }
-
-        // Tải trạng thái nộp bài của sinh viên cho các bài tập
-        if (assignmentList.length > 0) {
+        if (user?.role === 'student' && assignmentList.length > 0) {
           const map: Record<string, Submission | null> = {};
           await Promise.all(
             assignmentList.map(async (asm) => {
@@ -82,28 +105,65 @@ export const CourseDetail: React.FC = () => {
               }
             })
           );
-          if (isMounted) {
-            setSubmissionMap(map);
-          }
+          setSubmissionMap(map);
+        } else {
+          setSubmissionMap({});
         }
-      } catch (err) {
-        console.error('Lỗi khi tải chi tiết khóa học:', err);
-        if (isMounted) {
-          setErrorMessage('Không thể tải thông tin khóa học. Vui lòng kiểm tra lại liên kết hoặc thử lại sau!');
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
+      } else {
+        setAssignments([]);
+        setQuizzes([]);
+        setSubmissionMap({});
       }
-    };
+    } catch (err) {
+      console.error('Lỗi khi tải chi tiết khóa học:', err);
+      setErrorMessage('Không thể tải thông tin khóa học. Vui lòng kiểm tra lại liên kết hoặc thử lại sau!');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [id, user?.role]);
 
+  // 1. Tải thông tin khóa học, quyền truy cập và danh sách bài tập
+  useEffect(() => {
     fetchCourseData();
+  }, [fetchCourseData]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, [id]);
+  // Ghi danh trực tiếp tại trang chi tiết khóa học
+  const handleEnrollHere = async () => {
+    if (!id) return;
+    setIsEnrolling(true);
+    try {
+      await studentApi.enrollCourse(id);
+      await fetchCourseData();
+    } catch (err) {
+      console.error('Lỗi khi ghi danh khóa học:', err);
+      setErrorMessage('Không thể ghi danh khóa học. Vui lòng thử lại!');
+    } finally {
+      setIsEnrolling(false);
+    }
+  };
+
+  // Đánh dấu hoàn thành hoặc bỏ hoàn thành bài học
+  const handleToggleMaterial = async (
+    materialId: string | undefined,
+    desiredCompleted?: boolean
+  ): Promise<boolean> => {
+    if (!id || !materialId || !courseMeta?.isEnrolled) return false;
+    setTogglingMaterialId(materialId);
+    try {
+      const updatedEnrollment = await studentApi.toggleMaterialCompletion(
+        id,
+        materialId,
+        desiredCompleted
+      );
+      setEnrollment(updatedEnrollment);
+      return true;
+    } catch (err) {
+      console.error('Lỗi khi cập nhật tiến độ bài học:', err);
+      return false;
+    } finally {
+      setTogglingMaterialId(null);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -143,7 +203,17 @@ export const CourseDetail: React.FC = () => {
   const categoryName = typeof course.category === 'object' ? course.category?.name : 'Chung';
   const teacherName = typeof course.teacher === 'object' ? course.teacher?.name : 'Giảng viên';
   const materials = course.materials || [];
+  const totalMaterialsCount = courseMeta?.totalMaterialsCount ?? materials.length;
+  const canAccessContent = courseMeta?.canAccessContent ?? true;
+  const isEnrolled = courseMeta?.isEnrolled ?? false;
+  const progress = enrollment?.progress;
+  const completedMaterialIds = new Set<string>(
+    (enrollment?.completedMaterials || []).map((mId) => String(mId))
+  );
   const selectedMaterial: Material | undefined = materials[selectedMaterialIndex];
+  const isSelectedMaterialCompleted = Boolean(
+    selectedMaterial?._id && completedMaterialIds.has(String(selectedMaterial._id))
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn">
@@ -179,43 +249,150 @@ export const CourseDetail: React.FC = () => {
               </div>
               <div className="flex items-center font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
                 <FileText className="w-4 h-4 mr-1.5 text-indigo-500" />
-                <span>{materials.length} Bài học</span>
+                <span>{totalMaterialsCount} Bài học</span>
               </div>
-              <div className="flex items-center font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                <Award className="w-4 h-4 mr-1.5 text-violet-500" />
-                <span>{assignments.length} Bài tập</span>
-              </div>
+              {canAccessContent && (
+                <>
+                  <div className="flex items-center font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+                    <Award className="w-4 h-4 mr-1.5 text-violet-500" />
+                    <span>{assignments.length} Bài tập</span>
+                  </div>
+                  <div className="flex items-center font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+                    <HelpCircle className="w-4 h-4 mr-1.5 text-indigo-500" />
+                    <span>{quizzes.length} Quiz</span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
+
+          {/* Khối hiển thị Tiến độ & Hoàn thành khóa học cho Học viên đã ghi danh */}
+          {isEnrolled && progress && (
+            <div className="w-full md:w-80 bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 sm:p-5 shrink-0">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Tiến độ khóa học
+                </span>
+                {progress.status === 'completed' ? (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    <Trophy className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+                    Đã hoàn thành 100%
+                  </span>
+                ) : (
+                  <span className="text-sm font-black text-indigo-600">
+                    {progress.progressPercent}%
+                  </span>
+                )}
+              </div>
+
+              <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    progress.status === 'completed'
+                      ? 'bg-emerald-500'
+                      : 'bg-indigo-600'
+                  }`}
+                  style={{ width: `${progress.progressPercent}%` }}
+                />
+              </div>
+
+              <div className="flex items-center justify-between text-xs text-slate-600 font-medium">
+                <span>
+                  Bài học: <strong>{progress.completedMaterialsCount}/{progress.totalMaterialsCount}</strong>
+                </span>
+                <span>
+                  Bài tập đạt: <strong>{progress.passedAssignmentsCount}/{progress.totalAssignmentsCount}</strong>
+                </span>
+              </div>
+
+              {progress.averageScore10 !== null && (
+                <div className="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                  <span className="text-slate-500 font-medium">Điểm TB hiện tại:</span>
+                  <span className="font-bold text-slate-800">
+                    {progress.averageScore10}/10{' '}
+                    <span className="text-indigo-600">
+                      ({progress.gpa4?.toFixed(1)}/4.0 · {progress.letterGrade})
+                    </span>
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Tab Navigation Switcher */}
-        <div className="mt-8 pt-6 border-t border-slate-100 flex space-x-3">
-          <button
-            onClick={() => setActiveTab('materials')}
-            className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm ${
-              activeTab === 'materials'
-                ? 'bg-indigo-600 text-white shadow-indigo-200 shadow-md'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-            }`}
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>Nội dung bài học ({materials.length})</span>
-          </button>
+        {canAccessContent && (
+          <div className="mt-8 pt-6 border-t border-slate-100 flex space-x-3">
+            <button
+              onClick={() => setActiveTab('materials')}
+              className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm ${
+                activeTab === 'materials'
+                  ? 'bg-indigo-600 text-white shadow-indigo-200 shadow-md'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Nội dung bài học ({materials.length})</span>
+            </button>
 
-          <button
-            onClick={() => setActiveTab('assignments')}
-            className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm ${
-              activeTab === 'assignments'
-                ? 'bg-indigo-600 text-white shadow-indigo-200 shadow-md'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-            }`}
-          >
-            <Award className="w-4 h-4" />
-            <span>Bài tập ({assignments.length})</span>
-          </button>
-        </div>
+            <button
+              onClick={() => setActiveTab('assignments')}
+              className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm ${
+                activeTab === 'assignments'
+                  ? 'bg-indigo-600 text-white shadow-indigo-200 shadow-md'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+              }`}
+            >
+              <Award className="w-4 h-4" />
+              <span>Bài tập ({assignments.length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('quizzes')}
+              className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 shadow-sm ${
+                activeTab === 'quizzes'
+                  ? 'bg-indigo-600 text-white shadow-indigo-200 shadow-md'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+              }`}
+            >
+              <HelpCircle className="w-4 h-4" />
+              <span>Quiz ({quizzes.length})</span>
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* GATING: HỌC VIÊN CHƯA GHI DANH */}
+      {!canAccessContent ? (
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-10 sm:p-12 text-center shadow-sm animate-fadeIn">
+          <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-inner">
+            <Lock className="w-8 h-8" />
+          </div>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+            Đăng ký khóa học để mở khóa toàn bộ nội dung
+          </h2>
+          <p className="mt-2 text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
+            Khóa học này hiện có <strong>{totalMaterialsCount} bài học</strong> cùng hệ thống bài tập và theo dõi tiến độ tự động. Hãy ghi danh để bắt đầu học ngay!
+          </p>
+          <div className="mt-6 flex justify-center gap-3">
+            <button
+              onClick={handleEnrollHere}
+              disabled={isEnrolling}
+              className="inline-flex items-center px-6 py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition disabled:opacity-60"
+            >
+              {isEnrolling ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Đang ghi danh...
+                </>
+              ) : (
+                'Đăng ký học ngay'
+              )}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
 
       {/* TAB 1: NỘI DUNG BÀI HỌC (MATERIALS) */}
       {activeTab === 'materials' && (
@@ -377,7 +554,7 @@ export const CourseDetail: React.FC = () => {
                     )}
 
                     {/* Thanh điều hướng bài tiếp theo / bài trước */}
-                    <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+                    <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                       <button
                         disabled={selectedMaterialIndex === 0}
                         onClick={() => setSelectedMaterialIndex((prev) => Math.max(0, prev - 1))}
@@ -390,15 +567,67 @@ export const CourseDetail: React.FC = () => {
                         {selectedMaterialIndex + 1} / {materials.length}
                       </span>
 
-                      <button
-                        disabled={selectedMaterialIndex === materials.length - 1}
-                        onClick={() =>
-                          setSelectedMaterialIndex((prev) => Math.min(materials.length - 1, prev + 1))
-                        }
-                        className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition"
-                      >
-                        Bài tiếp theo →
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {isEnrolled && selectedMaterial._id && (
+                          <button
+                            type="button"
+                            disabled={togglingMaterialId === String(selectedMaterial._id)}
+                            onClick={() =>
+                              handleToggleMaterial(
+                                String(selectedMaterial._id),
+                                !isSelectedMaterialCompleted
+                              )
+                            }
+                            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition inline-flex items-center ${
+                              isSelectedMaterialCompleted
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            }`}
+                          >
+                            {isSelectedMaterialCompleted ? (
+                              <>
+                                <CheckCircle2 className="w-4 h-4 mr-1.5 text-emerald-600" />
+                                Đã hoàn thành
+                              </>
+                            ) : (
+                              <>
+                                <Circle className="w-4 h-4 mr-1.5 text-slate-400" />
+                                Đánh dấu xong
+                              </>
+                            )}
+                          </button>
+                        )}
+
+                        <button
+                          disabled={
+                            (!isEnrolled && selectedMaterialIndex === materials.length - 1) ||
+                            (isEnrolled &&
+                              selectedMaterialIndex === materials.length - 1 &&
+                              isSelectedMaterialCompleted) ||
+                            Boolean(
+                              selectedMaterial._id &&
+                                togglingMaterialId === String(selectedMaterial._id)
+                            )
+                          }
+                          onClick={async () => {
+                            if (isEnrolled && selectedMaterial._id && !isSelectedMaterialCompleted) {
+                              await handleToggleMaterial(String(selectedMaterial._id), true);
+                            }
+                            if (selectedMaterialIndex < materials.length - 1) {
+                              setSelectedMaterialIndex((prev) =>
+                                Math.min(materials.length - 1, prev + 1)
+                              );
+                            }
+                          }}
+                          className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition"
+                        >
+                          {isEnrolled && !isSelectedMaterialCompleted
+                            ? selectedMaterialIndex === materials.length - 1
+                              ? 'Hoàn thành bài cuối ✓'
+                              : 'Hoàn thành & Tiếp tục →'
+                            : 'Bài tiếp theo →'}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ) : (
@@ -411,32 +640,67 @@ export const CourseDetail: React.FC = () => {
                 <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                   <h3 className="font-bold text-slate-800 text-base">Danh sách bài học</h3>
                   <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
-                    {materials.length} bài
+                    {isEnrolled
+                      ? `${completedMaterialIds.size}/${materials.length} xong`
+                      : `${materials.length} bài`}
                   </span>
                 </div>
 
                 <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
                   {materials.map((m, idx) => {
                     const isSelected = selectedMaterialIndex === idx;
+                    const matId = m._id ? String(m._id) : '';
+                    const isCompleted = Boolean(matId && completedMaterialIds.has(matId));
+                    const isToggling = Boolean(matId && togglingMaterialId === matId);
+
                     return (
-                      <button
-                        key={idx}
+                      <div
+                        key={matId || idx}
                         onClick={() => setSelectedMaterialIndex(idx)}
-                        className={`w-full text-left p-3.5 rounded-2xl flex items-center space-x-3 transition-all duration-150 ${
+                        className={`w-full text-left p-3.5 rounded-2xl flex items-center space-x-3 transition-all duration-150 cursor-pointer ${
                           isSelected
                             ? 'bg-indigo-50 border border-indigo-200 text-indigo-900 shadow-sm'
+                            : isCompleted
+                            ? 'bg-emerald-50/40 hover:bg-emerald-50 text-slate-700 border border-emerald-100'
                             : 'hover:bg-slate-50 text-slate-700 border border-transparent'
                         }`}
                       >
-                        <div
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 text-xs font-bold ${
-                            isSelected
-                              ? 'bg-indigo-600 text-white'
-                              : 'bg-slate-100 text-slate-500'
-                          }`}
-                        >
-                          {idx + 1}
-                        </div>
+                        {isEnrolled && matId ? (
+                          <button
+                            type="button"
+                            disabled={isToggling}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleMaterial(matId, !isCompleted);
+                            }}
+                            title={isCompleted ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu đã hoàn thành'}
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 transition ${
+                              isCompleted
+                                ? 'bg-emerald-500 text-white shadow-sm'
+                                : isSelected
+                                ? 'bg-indigo-600 text-white'
+                                : 'bg-slate-100 text-slate-500 hover:bg-indigo-100 hover:text-indigo-600'
+                            }`}
+                          >
+                            {isToggling ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : isCompleted ? (
+                              <CheckCircle2 className="w-4 h-4" />
+                            ) : (
+                              <span className="text-xs font-bold">{idx + 1}</span>
+                            )}
+                          </button>
+                        ) : (
+                          <div
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 text-xs font-bold ${
+                              isSelected
+                                ? 'bg-indigo-600 text-white'
+                                : 'bg-slate-100 text-slate-500'
+                            }`}
+                          >
+                            {idx + 1}
+                          </div>
+                        )}
 
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold truncate leading-tight">{m.title}</p>
@@ -449,7 +713,7 @@ export const CourseDetail: React.FC = () => {
                         </div>
 
                         {isSelected && <PlayCircle className="w-4 h-4 text-indigo-600 flex-shrink-0" />}
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -487,6 +751,17 @@ export const CourseDetail: React.FC = () => {
                   const isGraded = submission && typeof submission.grade === 'number';
                   const dueDate = asm.dueDate ? new Date(asm.dueDate) : null;
                   const isOverdue = dueDate ? dueDate.getTime() < currentTime : false;
+                  const passingScore = getEffectivePassingScore(asm.maxScore, asm.passingScore);
+                  const passed = isGraded
+                    ? isAssignmentPassed(submission.grade, asm.maxScore, asm.passingScore)
+                    : false;
+                  const scale4 = isGraded
+                    ? convertScale10ToScale4(convertToScale10(submission.grade!, asm.maxScore))
+                    : null;
+                  const isLateSubmission = Boolean(
+                    submission?.isLate ||
+                      (submission && dueDate && new Date(submission.submittedAt) > dueDate)
+                  );
 
                   return (
                     <div
@@ -500,35 +775,53 @@ export const CourseDetail: React.FC = () => {
                         </h3>
 
                         {/* Huy hiệu trạng thái nộp bài */}
-                        {hasSubmitted ? (
-                          isGraded ? (
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex-shrink-0">
-                              <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                              Đã chấm: {submission.grade}/{asm.maxScore}
+                        <div className="flex items-center gap-1.5 flex-shrink-0">
+                          {isLateSubmission && (
+                            <span className="inline-flex items-center px-2 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                              Trễ
                             </span>
+                          )}
+                          {hasSubmitted ? (
+                            isGraded ? (
+                              passed ? (
+                                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                                  Đạt: {submission.grade}/{asm.maxScore} ({scale4?.gpa4.toFixed(1)} · {scale4?.letterGrade})
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                                  <AlertCircle className="w-3.5 h-3.5 mr-1" />
+                                  Không đạt: {submission.grade}/{asm.maxScore} ({scale4?.gpa4.toFixed(1)} · {scale4?.letterGrade})
+                                </span>
+                              )
+                            ) : (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                <Clock className="w-3.5 h-3.5 mr-1" />
+                                Đã nộp bài
+                              </span>
+                            )
                           ) : (
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 flex-shrink-0">
-                              <Clock className="w-3.5 h-3.5 mr-1" />
-                              Đã nộp bài
+                            <span
+                              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
+                                isOverdue
+                                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  : 'bg-amber-50 text-amber-700 border border-amber-200'
+                              }`}
+                            >
+                              <AlertCircle className="w-3.5 h-3.5 mr-1" />
+                              {isOverdue ? 'Quá hạn nộp' : 'Chưa nộp'}
                             </span>
-                          )
-                        ) : (
-                          <span
-                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold flex-shrink-0 ${
-                              isOverdue
-                                ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                : 'bg-amber-50 text-amber-700 border border-amber-200'
-                            }`}
-                          >
-                            <AlertCircle className="w-3.5 h-3.5 mr-1" />
-                            {isOverdue ? 'Quá hạn nộp' : 'Chưa nộp'}
-                          </span>
-                        )}
+                          )}
+                        </div>
                       </div>
 
-                      <p className="text-sm text-slate-500 line-clamp-2 mb-6">
+                      <p className="text-sm text-slate-500 line-clamp-2 mb-4">
                         {asm.instructions || 'Không có hướng dẫn cụ thể cho bài tập này.'}
                       </p>
+
+                      <div className="mb-4 text-xs font-medium text-slate-500">
+                        Điểm đạt tối thiểu: <strong className="text-slate-700">{passingScore}/{asm.maxScore}</strong>
+                      </div>
 
                       <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                         <div className="flex items-center">
@@ -542,7 +835,7 @@ export const CourseDetail: React.FC = () => {
                         </div>
 
                         <div className="flex items-center font-bold text-indigo-600 group-hover:translate-x-1 transition-transform">
-                          <span>{hasSubmitted ? 'Xem bài nộp' : 'Làm bài'}</span>
+                          <span>{hasSubmitted ? (isGraded && !passed ? 'Nộp lại' : 'Xem bài nộp') : 'Làm bài'}</span>
                           <ChevronRight className="w-4 h-4 ml-0.5" />
                         </div>
                       </div>
@@ -553,6 +846,123 @@ export const CourseDetail: React.FC = () => {
             </div>
           )}
         </div>
+      )}
+
+      {/* TAB 3: QUIZ (TRẮC NGHIỆM) */}
+      {activeTab === 'quizzes' && (
+        <div className="animate-fadeIn">
+          {quizzes.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-violet-50 flex items-center justify-center mx-auto text-violet-500 mb-4 shadow-inner">
+                <HelpCircle className="w-8 h-8" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-800">Chưa có bài Quiz nào</h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Giảng viên chưa mở bài kiểm tra trắc nghiệm nào cho khóa học này.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {quizzes.map((quiz) => {
+                const passing = getEffectivePassingScore(
+                  quiz.maxScore,
+                  quiz.passingScore
+                );
+                const hasBest =
+                  quiz.myBestScore !== undefined && quiz.myBestScore !== null;
+                const passed = hasBest
+                  ? isAssignmentPassed(
+                      quiz.myBestScore!,
+                      quiz.maxScore,
+                      quiz.passingScore
+                    )
+                  : false;
+                const isExpired = quiz.dueDate
+                  ? new Date(quiz.dueDate).getTime() < currentTime
+                  : false;
+
+                return (
+                  <div
+                    key={quiz._id}
+                    onClick={() => navigate(`/quizzes/${quiz._id}`)}
+                    className="group bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-300 p-6 flex flex-col justify-between hover:shadow-xl hover:shadow-indigo-50/60 transition-all duration-200 cursor-pointer"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <h3 className="text-lg font-bold text-slate-800 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                          {quiz.title}
+                        </h3>
+                        {hasBest ? (
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${
+                              passed
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                            }`}
+                          >
+                            {quiz.myBestScore}/{quiz.maxScore} ·{' '}
+                            {passed ? 'Đạt' : 'Chưa đạt'}
+                          </span>
+                        ) : !quiz.isOpen ? (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                            Đã đóng
+                          </span>
+                        ) : isExpired ? (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                            Hết hạn
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+                            Sẵn sàng
+                          </span>
+                        )}
+                      </div>
+
+                      {quiz.description && (
+                        <p className="text-sm text-slate-500 line-clamp-2 mb-3">
+                          {quiz.description}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap gap-3 text-xs text-slate-500 mb-4">
+                        <span>
+                          <strong>{quiz.questionsCount ?? quiz.questions?.length ?? 0}</strong> câu hỏi
+                        </span>
+                        <span>·</span>
+                        <span>
+                          {quiz.timeLimitMinutes
+                            ? `${quiz.timeLimitMinutes} phút`
+                            : 'Không giới hạn giờ'}
+                        </span>
+                        <span>·</span>
+                        <span>
+                          Lượt: {quiz.myAttemptsCount || 0}/{quiz.maxAttempts}
+                        </span>
+                        <span>·</span>
+                        <span>Đạt ≥ {passing}/{quiz.maxScore}</span>
+                      </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                      <span className="flex items-center">
+                        <Calendar className="w-4 h-4 mr-1 text-slate-400" />
+                        {quiz.dueDate
+                          ? `Hạn: ${new Date(quiz.dueDate).toLocaleString('vi-VN')}`
+                          : 'Không giới hạn hạn nộp'}
+                      </span>
+                      <span className="flex items-center font-bold text-indigo-600 group-hover:translate-x-1 transition-transform">
+                        {hasBest ? 'Xem / Làm lại' : 'Làm Quiz'}
+                        <ChevronRight className="w-4 h-4 ml-0.5" />
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+        </>
       )}
     </div>
   );
