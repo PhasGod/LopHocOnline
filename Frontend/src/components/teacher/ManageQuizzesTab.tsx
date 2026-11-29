@@ -111,7 +111,7 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
             setEditingQuiz(null);
             setIsEditorOpen(true);
           }}
-          className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition"
+          className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           Tạo bài Quiz mới
@@ -121,11 +121,11 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
       {/* Quiz List */}
       {quizzes.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200/90 p-12 text-center">
-          <div className="w-16 h-16 rounded-full bg-violet-50 flex items-center justify-center mx-auto text-violet-600 mb-4">
+          <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mx-auto text-blue-600 mb-4">
             <HelpCircle className="w-8 h-8" />
           </div>
-          <h3 className="text-lg font-bold text-slate-800">Khóa học chưa có bài Quiz nào</h3>
-          <p className="mt-2 text-sm text-slate-500 max-w-md mx-auto">
+          <h3 className="text-lg font-bold text-slate-900">Khóa học chưa có bài Quiz nào</h3>
+          <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
             Tạo bộ câu hỏi trắc nghiệm (1 đáp án hoặc nhiều đáp án) để hệ thống tự động chấm điểm cho sinh viên.
           </p>
           <button
@@ -133,7 +133,7 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
               setEditingQuiz(null);
               setIsEditorOpen(true);
             }}
-            className="mt-5 inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition"
+            className="mt-5 inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
           >
             <Plus className="w-4 h-4 mr-1.5" />
             Tạo Quiz đầu tiên
@@ -158,7 +158,7 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                           isPublic
-                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            ? 'bg-blue-50 text-blue-700 border-blue-200'
                             : 'bg-slate-100 text-slate-700 border-slate-300'
                         }`}
                       >
@@ -199,22 +199,22 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
                   </h3>
 
                   {quiz.description && (
-                    <p className="mt-1.5 text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                    <p className="mt-1.5 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                       {quiz.description}
                     </p>
                   )}
 
                   {/* Meta Info */}
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500">
+                  <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
                     <span className="flex items-center">
-                      <Clock className="w-3.5 h-3.5 mr-1 text-slate-400" />
+                      <Clock className="w-3.5 h-3.5 mr-1 text-slate-500" />
                       {quiz.timeLimitMinutes
                         ? `${quiz.timeLimitMinutes} phút`
                         : 'Không giới hạn giờ'}
                     </span>
                     <span>Tối đa {quiz.maxAttempts} lượt</span>
                     <span className="flex items-center">
-                      <Calendar className="w-3.5 h-3.5 mr-1 text-slate-400" />
+                      <Calendar className="w-3.5 h-3.5 mr-1 text-slate-500" />
                       {quiz.dueDate
                         ? `Hạn: ${new Date(quiz.dueDate).toLocaleString('vi-VN')}`
                         : 'Không giới hạn hạn nộp'}
@@ -222,7 +222,7 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
                   </div>
 
                   <div className="mt-2 flex items-center text-xs text-slate-600 font-medium">
-                    <Users className="w-3.5 h-3.5 mr-1 text-indigo-500" />
+                    <Users className="w-3.5 h-3.5 mr-1 text-blue-500" />
                     <span>
                       {quiz.uniqueStudentsCount || 0} sinh viên đã làm ({quiz.attemptCount || 0} lượt)
                     </span>
@@ -239,7 +239,7 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
                       className={`inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
                         isPublic
                           ? 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                          : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                          : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
                       }`}
                       title={isPublic ? 'Ẩn sang Private' : 'Công khai cho SV'}
                     >
@@ -265,7 +265,7 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
                     >
                       {quiz.isOpen ? (
                         <>
-                          <Lock className="w-3.5 h-3.5 mr-1 text-slate-500" />
+                          <Lock className="w-3.5 h-3.5 mr-1 text-slate-600" />
                           Đóng
                         </>
                       ) : (
@@ -286,7 +286,7 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
                       }}
                       className="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition"
                     >
-                      <Edit className="w-3.5 h-3.5 mr-1 text-slate-500" />
+                      <Edit className="w-3.5 h-3.5 mr-1 text-slate-600" />
                       Sửa
                     </button>
 
@@ -302,7 +302,7 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
                     <button
                       type="button"
                       onClick={() => navigate(`/teacher/quizzes/${quiz._id}/results`)}
-                      className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition"
+                      className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
                     >
                       <BarChart3 className="w-3.5 h-3.5 mr-1" />
                       Kết quả
@@ -343,9 +343,9 @@ export const ManageQuizzesTab: React.FC<ManageQuizzesTabProps> = ({
             <h3 className="text-lg font-bold text-slate-900 text-center">
               Xác nhận xóa bài Quiz
             </h3>
-            <p className="mt-2 text-sm text-slate-500 text-center leading-relaxed">
+            <p className="mt-2 text-sm text-slate-600 text-center leading-relaxed">
               Bạn có chắc chắn muốn xóa bài Quiz{' '}
-              <strong className="text-slate-800">"{quizToDelete.title}"</strong>?
+              <strong className="text-slate-900">"{quizToDelete.title}"</strong>?
               {(quizToDelete.attemptCount || 0) > 0 && (
                 <span className="block mt-1.5 text-rose-600 font-semibold">
                   Cảnh báo: {quizToDelete.attemptCount} lượt làm bài của sinh viên sẽ bị xóa vĩnh viễn và điểm tổng kết khóa học sẽ được tính lại.

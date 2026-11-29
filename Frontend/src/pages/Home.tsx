@@ -12,16 +12,19 @@ import {
 export const Home: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
 
+  const primaryCtaClass =
+    'inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all';
+  const secondaryCtaClass =
+    'inline-flex items-center bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium px-5 py-2.5 rounded-lg transition-all';
+
   return (
-    <div className="bg-white">
+    <div className="bg-[#F8FAFC]">
       {/* Hero Section */}
-      <div className="relative overflow-hidden bg-gradient-to-b from-indigo-50/60 via-white to-white py-16 sm:py-24">
+      <div className="relative overflow-hidden bg-gradient-to-b from-blue-50/50 via-[#F8FAFC] to-[#F8FAFC] py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
             Nâng tầm tri thức cùng <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-800">
-              LopHocOnline
-            </span>
+            <span className="text-blue-600">LopHocOnline</span>
           </h1>
 
           <p className="mt-6 max-w-2xl mx-auto text-lg text-slate-600">
@@ -33,55 +36,37 @@ export const Home: React.FC = () => {
             {isAuthenticated ? (
               <>
                 {user?.role === 'student' && (
-                  <Link
-                    to="/dashboard"
-                    className="inline-flex items-center px-6 py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition"
-                  >
+                  <Link to="/dashboard" className={primaryCtaClass}>
                     <BookOpen className="w-5 h-5 mr-2" />
                     Đến Dashboard Học tập
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Link>
                 )}
                 {user?.role === 'teacher' && (
-                  <Link
-                    to="/teacher/courses"
-                    className="inline-flex items-center px-6 py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition"
-                  >
+                  <Link to="/teacher/courses" className={primaryCtaClass}>
                     <Briefcase className="w-5 h-5 mr-2" />
                     Quản lý lớp học của tôi
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Link>
                 )}
                 {user?.role === 'admin' && (
-                  <Link
-                    to="/admin"
-                    className="inline-flex items-center px-6 py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition"
-                  >
+                  <Link to="/admin" className={primaryCtaClass}>
                     <ShieldCheck className="w-5 h-5 mr-2" />
                     Bảng điều khiển Quản trị
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Link>
                 )}
-                <Link
-                  to="/courses"
-                  className="inline-flex items-center px-6 py-3 rounded-xl font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
-                >
+                <Link to="/courses" className={secondaryCtaClass}>
                   Khám phá danh mục
                 </Link>
               </>
             ) : (
               <>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center px-6 py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition"
-                >
+                <Link to="/register" className={primaryCtaClass}>
                   Bắt đầu ngay hôm nay
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>
-                <Link
-                  to="/login"
-                  className="inline-flex items-center px-6 py-3 rounded-xl font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
-                >
+                <Link to="/login" className={secondaryCtaClass}>
                   Đăng nhập tài khoản
                 </Link>
               </>
@@ -90,35 +75,35 @@ export const Home: React.FC = () => {
         </div>
       </div>
 
-      {/* Feature Highlights Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-100">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:shadow-md transition">
-            <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+      {/* Feature Highlights Grid (3 Roles Cards) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-200/80">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-sm hover:border-slate-300 transition-all">
+            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
               <BookOpen className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-slate-800">Dành cho Học viên</h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <h3 className="text-lg font-bold text-slate-900">Dành cho Học viên</h3>
+            <p className="mt-2 text-slate-500 text-sm leading-relaxed">
               Đăng ký khóa học dễ dàng, học tập qua video/tài liệu bài giảng và nộp bài tập trực tuyến đúng hạn.
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:shadow-md transition">
-            <div className="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-4">
+          <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-sm hover:border-slate-300 transition-all">
+            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
               <GraduationCap className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-slate-800">Dành cho Giảng viên</h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <h3 className="text-lg font-bold text-slate-900">Dành cho Giảng viên</h3>
+            <p className="mt-2 text-slate-500 text-sm leading-relaxed">
               Soạn giáo trình, tạo bài tập, chấm điểm và nhận xét trực tiếp bài làm của học viên một cách khoa học.
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:shadow-md transition">
-            <div className="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mb-4">
+          <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-sm hover:border-slate-300 transition-all">
+            <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-slate-800">Quản trị viên (Admin)</h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <h3 className="text-lg font-bold text-slate-900">Quản trị viên (Admin)</h3>
+            <p className="mt-2 text-slate-500 text-sm leading-relaxed">
               Kiểm soát người dùng, phân quyền truy cập, quản lý danh mục khóa học và theo dõi toàn bộ hệ thống.
             </p>
           </div>

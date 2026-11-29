@@ -53,6 +53,7 @@ export interface Category {
   _id: string;
   name: string;
   description?: string;
+  courseCount?: number;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -165,6 +166,7 @@ export interface QuizAttempt {
 }
 
 export type EnrollmentStatus = 'in_progress' | 'completed';
+export type EnrollmentApprovalStatus = 'pending' | 'approved';
 
 export interface CourseProgressSummary {
   progressPercent: number;
@@ -183,8 +185,9 @@ export interface CourseProgressSummary {
 // Interface Đăng ký khóa học (Enrollment)
 export interface Enrollment {
   _id: string;
-  student: Pick<User, '_id' | 'name' | 'email' | 'avatar'> | User | string;
+  student: Pick<User, '_id' | 'name' | 'email' | 'avatar' | 'isBlocked'> | User | string;
   course: Course | string;
+  approvalStatus?: EnrollmentApprovalStatus;
   enrolledAt: string;
   completedMaterials?: string[];
   status?: EnrollmentStatus;
@@ -196,6 +199,7 @@ export interface Enrollment {
 
 export interface CourseDetailMeta {
   isEnrolled: boolean;
+  approvalStatus?: EnrollmentApprovalStatus | null;
   canAccessContent: boolean;
   totalMaterialsCount: number;
   enrollment: Enrollment | null;
@@ -248,9 +252,40 @@ export interface StudentRecentGradeItem {
 
 export interface StudentOverviewPayload {
   enrollments: Enrollment[];
+  pendingEnrollments?: Enrollment[];
   calendarEvents: StudentOverviewTaskItem[];
   todoItems: StudentOverviewTaskItem[];
   recentGrades: StudentRecentGradeItem[];
+}
+
+export interface AdminCourseSummary extends Course {
+  approvedStudentsCount: number;
+  pendingStudentsCount: number;
+  materialsCount: number;
+  assignmentsCount: number;
+  quizzesCount: number;
+}
+
+export interface AdminStats {
+  users: {
+    total: number;
+    students: number;
+    teachers: number;
+    admins: number;
+    blocked: number;
+  };
+  courses: number;
+  categories: number;
+  enrollments: {
+    approved: number;
+    pending: number;
+  };
+  assessments: {
+    assignments: number;
+    quizzes: number;
+  };
+  recentUsers: User[];
+  recentCourses: Course[];
 }
 
 // Cấu trúc Response chung từ Backend

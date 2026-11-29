@@ -205,8 +205,8 @@ export const AssignmentDetail: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-        <p className="mt-4 text-sm font-medium text-slate-500">Đang tải chi tiết bài tập...</p>
+        <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+        <p className="mt-4 text-sm font-medium text-slate-600">Đang tải chi tiết bài tập...</p>
       </div>
     );
   }
@@ -217,11 +217,11 @@ export const AssignmentDetail: React.FC = () => {
         <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
           <AlertCircle className="w-8 h-8" />
         </div>
-        <h2 className="text-xl font-bold text-slate-800">Không tìm thấy bài tập</h2>
-        <p className="mt-2 text-sm text-slate-500">Bài tập này có thể đã bị xóa hoặc không hợp lệ.</p>
+        <h2 className="text-xl font-bold text-slate-900">Không tìm thấy bài tập</h2>
+        <p className="mt-2 text-sm text-slate-600">Bài tập này có thể đã bị xóa hoặc không hợp lệ.</p>
         <button
           onClick={() => navigate(-1)}
-          className="mt-6 inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition"
+          className="mt-6 inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Quay lại trang trước
@@ -261,20 +261,20 @@ export const AssignmentDetail: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn">
       {/* Breadcrumb quay lại */}
-      <div className="mb-6 flex items-center space-x-2 text-xs sm:text-sm text-slate-500">
+      <div className="mb-6 flex items-center space-x-2 text-xs sm:text-sm text-slate-600">
         {courseId ? (
-          <Link to={`/courses/${courseId}`} className="hover:text-indigo-600 transition flex items-center">
+          <Link to={`/courses/${courseId}`} className="hover:text-blue-600 transition flex items-center">
             <ArrowLeft className="w-4 h-4 mr-1" />
             Về khóa học: {courseTitle}
           </Link>
         ) : (
-          <button onClick={() => navigate(-1)} className="hover:text-indigo-600 transition flex items-center">
+          <button onClick={() => navigate(-1)} className="hover:text-blue-600 transition flex items-center">
             <ArrowLeft className="w-4 h-4 mr-1" />
             Quay lại
           </button>
         )}
         <span>/</span>
-        <span className="text-slate-800 font-semibold truncate max-w-xs">{assignment.title}</span>
+        <span className="text-slate-900 font-semibold truncate max-w-xs">{assignment.title}</span>
       </div>
 
       {/* Thông báo Feedback nổi */}
@@ -307,7 +307,7 @@ export const AssignmentDetail: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm mb-8">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 pb-6 border-b border-slate-100">
           <div className="flex-1">
-            <div className="flex items-center space-x-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-2">
+            <div className="flex items-center space-x-2 text-xs font-semibold uppercase tracking-wider text-blue-600 mb-2">
               <BookOpen className="w-4 h-4" />
               <span>{courseTitle}</span>
             </div>
@@ -317,13 +317,13 @@ export const AssignmentDetail: React.FC = () => {
           </div>
 
           {/* Badge thang điểm tối đa & điểm đạt */}
-          <div className="flex items-center space-x-2 bg-gradient-to-r from-violet-50 to-indigo-50 border border-indigo-100 px-4 py-2.5 rounded-2xl self-start">
-            <Award className="w-5 h-5 text-indigo-600 flex-shrink-0" />
+          <div className="flex items-center space-x-2 bg-amber-50 border border-amber-200 px-4 py-2.5 rounded-2xl self-start">
+            <Award className="w-5 h-5 text-amber-600 flex-shrink-0" />
             <div className="flex flex-col text-right">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase">
+              <span className="text-[11px] font-semibold text-amber-700/80 uppercase">
                 Thang điểm {assignment.maxScore} · Đạt từ {passingScore}
               </span>
-              <span className="text-lg font-black text-indigo-700 leading-tight">
+              <span className="text-lg font-black text-amber-700 leading-tight">
                 {assignment.maxScore} điểm
               </span>
             </div>
@@ -333,10 +333,10 @@ export const AssignmentDetail: React.FC = () => {
         {/* Hạn nộp bài & Trạng thái thời gian */}
         <div className="mt-5 flex flex-wrap items-center gap-4 text-xs sm:text-sm">
           <div className="flex items-center font-medium bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-100 text-slate-600">
-            <Calendar className="w-4 h-4 mr-2 text-slate-400" />
+            <Calendar className="w-4 h-4 mr-2 text-slate-500" />
             <span>
               Hạn nộp:{' '}
-              <strong className="text-slate-800">
+              <strong className="text-slate-900">
                 {dueDate ? dueDate.toLocaleString('vi-VN') : 'Không giới hạn thời gian'}
               </strong>
             </span>
@@ -362,8 +362,8 @@ export const AssignmentDetail: React.FC = () => {
 
         {/* Hướng dẫn chi tiết bài tập */}
         <div className="mt-6 pt-6 border-t border-slate-100">
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center">
-            <FileText className="w-4 h-4 mr-2 text-indigo-600" />
+          <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center">
+            <FileText className="w-4 h-4 mr-2 text-blue-600" />
             Hướng dẫn chi tiết từ Giảng viên
           </h3>
           <div className="bg-slate-50/70 p-5 rounded-2xl border border-slate-100 text-slate-700 leading-relaxed text-sm whitespace-pre-line">
@@ -376,7 +376,7 @@ export const AssignmentDetail: React.FC = () => {
                 href={assignment.attachmentUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition"
+                className="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition"
               >
                 <Paperclip className="w-4 h-4 mr-2" />
                 {assignment.attachmentName || 'Xem tài liệu đề bài đính kèm'}
@@ -392,7 +392,7 @@ export const AssignmentDetail: React.FC = () => {
         <div
           className={`rounded-3xl border-2 p-6 sm:p-8 shadow-lg mb-8 animate-fadeIn ${
             passed
-              ? 'bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-100/50 border-emerald-300 shadow-emerald-100/60'
+              ? 'bg-gradient-to-br from-emerald-50 via-blue-50 to-emerald-100/50 border-emerald-300 shadow-emerald-100/60'
               : 'bg-gradient-to-br from-rose-50 via-red-50 to-rose-100/50 border-rose-300 shadow-rose-100/60'
           }`}
         >
@@ -445,17 +445,17 @@ export const AssignmentDetail: React.FC = () => {
               <div
                 className={`w-14 h-14 rounded-2xl text-white flex items-center justify-center font-black text-2xl shadow-inner ${
                   passed
-                    ? 'bg-gradient-to-tr from-emerald-500 to-teal-600'
+                    ? 'bg-gradient-to-tr from-emerald-500 to-blue-600'
                     : 'bg-gradient-to-tr from-rose-500 to-red-600'
                 }`}
               >
                 {submission.grade}
               </div>
               <div className="flex flex-col">
-                <span className="text-xs font-semibold text-slate-400 uppercase">
+                <span className="text-xs font-semibold text-slate-500 uppercase">
                   Hệ 10: {score10}/10
                 </span>
-                <span className="text-lg font-black text-slate-800">
+                <span className="text-lg font-black text-slate-900">
                   / {assignment.maxScore} Điểm
                 </span>
                 {scale4 && (
@@ -495,7 +495,7 @@ export const AssignmentDetail: React.FC = () => {
               {submission.feedback ? (
                 `“${submission.feedback}”`
               ) : (
-                <span className="text-slate-500 not-italic">
+                <span className="text-slate-600 not-italic">
                   Giảng viên không để lại lời nhận xét bổ sung.
                 </span>
               )}
@@ -504,20 +504,20 @@ export const AssignmentDetail: React.FC = () => {
         </div>
       ) : submission ? (
         /* Đã nộp nhưng đang chờ chấm điểm */
-        <div className="bg-blue-50/80 rounded-3xl border border-blue-200 p-6 mb-8 flex items-center space-x-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0">
+        <div className="bg-amber-50/80 rounded-3xl border border-amber-200 p-6 mb-8 flex items-center space-x-4 shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
             <Clock className="w-6 h-6 animate-pulse" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-bold text-blue-900">Bài làm đang chờ giảng viên chấm điểm</h3>
+              <h3 className="text-base font-bold text-amber-900">Bài làm đang chờ giảng viên chấm điểm</h3>
               {isLateSubmission && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold">
                   Trễ
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs sm:text-sm text-blue-700">
+            <p className="mt-0.5 text-xs sm:text-sm text-amber-700">
               Bạn đã nộp bài vào lúc{' '}
               <strong className="font-semibold">
                 {new Date(submission.submittedAt).toLocaleString('vi-VN')}
@@ -532,10 +532,10 @@ export const AssignmentDetail: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm">
         <div className="pb-4 mb-6 border-b border-slate-100 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-slate-800">
+            <h2 className="text-xl font-bold text-slate-900">
               {submission ? 'Bài nộp của bạn' : 'Nộp bài tập'}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            <p className="mt-1 text-xs sm:text-sm text-slate-600">
               {passed
                 ? 'Bài tập đã được chấm Đạt nên hệ thống đã khóa nộp lại.'
                 : submission
@@ -574,14 +574,14 @@ export const AssignmentDetail: React.FC = () => {
         ) : assignment.isOpen === false ||
           (isOverdue && assignment.allowLateSubmission === false) ? (
           <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex items-center space-x-3 text-slate-700">
-            <Lock className="w-5 h-5 text-slate-500 shrink-0" />
+            <Lock className="w-5 h-5 text-slate-600 shrink-0" />
             <div className="text-sm">
               <p className="font-bold">
                 {assignment.isOpen === false
                   ? 'Bài tập đã được giảng viên đóng'
                   : 'Bài tập đã quá hạn nộp'}
               </p>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 {assignment.isOpen === false
                   ? 'Giảng viên đã ngừng nhận bài nộp cho bài tập này.'
                   : 'Giảng viên không cho phép nộp trễ sau hạn chót.'}
@@ -601,7 +601,7 @@ export const AssignmentDetail: React.FC = () => {
               value={textContent}
               onChange={(e) => setTextContent(e.target.value)}
               placeholder="Nhập nội dung trả lời, bài giải hoặc ghi chú chi tiết cho giảng viên..."
-              className="w-full px-4 py-3 text-sm rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition leading-relaxed shadow-inner"
+              className="w-full px-4 py-3 text-sm rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition leading-relaxed shadow-inner"
             />
           </div>
 
@@ -618,7 +618,7 @@ export const AssignmentDetail: React.FC = () => {
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <div className="truncate">
-                    <span className="text-sm font-bold text-slate-800 truncate block">{uploadedPdfName}</span>
+                    <span className="text-sm font-bold text-slate-900 truncate block">{uploadedPdfName}</span>
                     <span className="text-xs text-emerald-700 mt-0.5 block">Đã tải lên hệ thống thành công</span>
                   </div>
                 </div>
@@ -637,7 +637,7 @@ export const AssignmentDetail: React.FC = () => {
               </div>
             ) : (
               /* Khi chưa tải file: hiển thị ô kéo thả / click để chọn file */
-              <div className="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-2xl p-5 text-center transition bg-slate-50/50">
+              <div className="border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-2xl p-5 text-center transition bg-slate-50/50">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -652,19 +652,19 @@ export const AssignmentDetail: React.FC = () => {
                   className="cursor-pointer flex flex-col items-center justify-center space-y-2"
                 >
                   {isUploadingPdf ? (
-                    <div className="flex items-center space-x-2 text-indigo-600 py-2">
+                    <div className="flex items-center space-x-2 text-blue-600 py-2">
                       <Loader2 className="w-6 h-6 animate-spin" />
                       <span className="text-sm font-semibold">Đang tải tệp PDF lên máy chủ...</span>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center text-slate-600 py-1">
-                      <div className="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-1">
+                      <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-1">
                         <Upload className="w-5 h-5" />
                       </div>
-                      <span className="text-sm font-semibold text-indigo-600 hover:underline">
+                      <span className="text-sm font-semibold text-blue-600 hover:underline">
                         Bấm vào đây để chọn tệp PDF (.pdf) từ máy tính
                       </span>
-                      <span className="text-xs text-slate-400 mt-0.5">
+                      <span className="text-xs text-slate-500 mt-0.5">
                         Tự động tải lên và lấy link tĩnh (tối đa 20MB)
                       </span>
                     </div>
@@ -680,7 +680,7 @@ export const AssignmentDetail: React.FC = () => {
               Đường dẫn tài liệu bài làm (fileUrl)
             </label>
             <div className="relative rounded-2xl shadow-inner">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
                 <Paperclip className="w-5 h-5" />
               </div>
               <input
@@ -689,10 +689,10 @@ export const AssignmentDetail: React.FC = () => {
                 value={fileUrl}
                 onChange={(e) => setFileUrl(e.target.value)}
                 placeholder="https://... hoặc link tệp sau khi tải lên ở trên"
-                className="w-full pl-11 pr-4 py-3 text-sm rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                className="w-full pl-11 pr-4 py-3 text-sm rounded-2xl border border-slate-200 bg-slate-50/40 hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
               />
             </div>
-            <p className="mt-2 text-xs text-slate-400 flex items-center">
+            <p className="mt-2 text-xs text-slate-500 flex items-center">
               <HelpCircle className="w-3.5 h-3.5 mr-1" />
               Tự động điền link file tĩnh sau khi upload, hoặc bạn có thể dán link Google Drive, OneDrive, GitHub...
             </p>
@@ -702,7 +702,7 @@ export const AssignmentDetail: React.FC = () => {
           {fileUrl && (
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
               <div className="flex items-center space-x-2 truncate max-w-md">
-                <Paperclip className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                <Paperclip className="w-4 h-4 text-blue-600 flex-shrink-0" />
                 <span className="text-xs font-medium text-slate-700 truncate">{fileUrl}</span>
               </div>
               <div className="flex items-center space-x-3 flex-shrink-0 ml-3">
@@ -710,7 +710,7 @@ export const AssignmentDetail: React.FC = () => {
                   href={fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-bold text-indigo-600 hover:text-indigo-700 flex items-center"
+                  className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center"
                 >
                   <span>Kiểm tra link</span>
                   <ExternalLink className="w-3.5 h-3.5 ml-1" />
@@ -718,7 +718,7 @@ export const AssignmentDetail: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleRemovePdf}
-                  className="text-slate-400 hover:text-rose-600 p-1 rounded transition"
+                  className="text-slate-500 hover:text-rose-600 p-1 rounded transition"
                   title="Gỡ liên kết này"
                 >
                   <X className="w-4 h-4" />
@@ -740,7 +740,7 @@ export const AssignmentDetail: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition shadow-md shadow-indigo-200 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>

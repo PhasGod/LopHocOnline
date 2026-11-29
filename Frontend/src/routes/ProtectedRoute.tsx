@@ -19,10 +19,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   // 1. Hiển thị màn hình Loading Spinner trong khi đang khôi phục phiên đăng nhập
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8FAFC]">
         <div className="relative flex items-center justify-center">
           {/* Vòng quay hiệu ứng loading */}
-          <div className="w-14 h-14 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+          <div className="w-14 h-14 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
         </div>
         <p className="mt-4 text-sm font-medium text-slate-600 tracking-wide animate-pulse">
           Đang xác thực thông tin tài khoản...

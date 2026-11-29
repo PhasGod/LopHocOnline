@@ -52,6 +52,7 @@ const ensureCourseContentAccess = async (
   const enrollment = await Enrollment.findOne({
     course: courseId,
     student: user._id,
+    approvalStatus: { $ne: 'pending' },
   }).select('_id');
 
   if (!enrollment) {
@@ -350,10 +351,11 @@ export const submitAssignment = async (
       );
     }
 
-    // Kiểm tra sinh viên đã ghi danh vào khóa học này chưa
+    // Kiểm tra sinh viên đã ghi danh và được Admin duyệt vào khóa học này chưa
     const isEnrolled = await Enrollment.findOne({
       course: assignment.course,
-      student: req.user._id
+      student: req.user._id,
+      approvalStatus: { $ne: 'pending' },
     });
 
     if (!isEnrolled) {

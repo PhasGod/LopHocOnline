@@ -82,9 +82,9 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
               borderLeft: 'border-l-4 border-l-amber-500',
             },
             info: {
-              bg: 'bg-white border-indigo-200 text-slate-800 shadow-indigo-100/50',
-              icon: <Info className="w-5 h-5 text-indigo-500 shrink-0" />,
-              borderLeft: 'border-l-4 border-l-indigo-500',
+              bg: 'bg-white border-blue-200 text-slate-900 shadow-sm',
+              icon: <Info className="w-5 h-5 text-blue-600 shrink-0" />,
+              borderLeft: 'border-l-4 border-l-blue-600',
             },
           }[toast.type];
 

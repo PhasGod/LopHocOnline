@@ -257,8 +257,8 @@ export const CourseEditor: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-        <p className="mt-4 text-sm text-slate-500">Đang tải thông tin khóa học...</p>
+        <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+        <p className="mt-4 text-sm text-slate-600">Đang tải thông tin khóa học...</p>
       </div>
     );
   }
@@ -281,7 +281,7 @@ export const CourseEditor: React.FC = () => {
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
           {isEditMode ? 'Chỉnh sửa Khóa học' : 'Tạo Khóa học mới'}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-600">
           {isEditMode
             ? 'Cập nhật nội dung tiêu đề, mô tả và cấu trúc bài giảng của lớp học.'
             : 'Điền thông tin và tải lên tài liệu bài học để học viên có thể học tập.'}
@@ -292,7 +292,7 @@ export const CourseEditor: React.FC = () => {
         {/* Course Info Card */}
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6">
           <h2 className="text-lg font-bold text-slate-900 flex items-center">
-            <BookOpen className="w-5 h-5 mr-2 text-indigo-600" />
+            <BookOpen className="w-5 h-5 mr-2 text-blue-600" />
             Thông tin cơ bản
           </h2>
 
@@ -308,7 +308,7 @@ export const CourseEditor: React.FC = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="VD: Lập trình React TypeScript từ cơ bản đến nâng cao"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
               />
             </div>
 
@@ -321,7 +321,7 @@ export const CourseEditor: React.FC = () => {
                 required
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
               >
                 <option value="" disabled>-- Chọn danh mục môn học --</option>
                 {categories.map((cat) => (
@@ -343,7 +343,7 @@ export const CourseEditor: React.FC = () => {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Mô tả mục tiêu khóa học, kiến thức thu được và đối tượng sinh viên..."
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm leading-relaxed"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm leading-relaxed"
               />
             </div>
           </div>
@@ -354,10 +354,10 @@ export const CourseEditor: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
               <h2 className="text-lg font-bold text-slate-900 flex items-center">
-                <FileText className="w-5 h-5 mr-2 text-indigo-600" />
+                <FileText className="w-5 h-5 mr-2 text-blue-600" />
                 Tài liệu & Bài giảng ({materials.length})
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Thêm video, tài liệu PDF hoặc bài đọc hướng dẫn trực tiếp cho sinh viên.
               </p>
             </div>
@@ -368,7 +368,7 @@ export const CourseEditor: React.FC = () => {
                 setMaterialModalError(null);
                 setIsMaterialModalOpen(true);
               }}
-              className="inline-flex items-center px-4 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 shadow-sm transition"
+              className="inline-flex items-center px-4 py-2 rounded-xl text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 shadow-sm transition"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Thêm tài liệu mới
@@ -379,7 +379,7 @@ export const CourseEditor: React.FC = () => {
             <div className="p-8 text-center border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
               <FileText className="w-8 h-8 text-slate-300 mx-auto mb-2" />
               <p className="text-sm font-medium text-slate-600">Chưa có bài giảng hay tài liệu nào</p>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Nhấn vào nút "Thêm tài liệu mới" để bổ sung bài học cho khóa học này.
               </p>
             </div>
@@ -417,20 +417,20 @@ export const CourseEditor: React.FC = () => {
                     </div>
 
                     <div className="truncate">
-                      <p className="text-sm font-semibold text-slate-800 truncate">{mat.title}</p>
+                      <p className="text-sm font-semibold text-slate-900 truncate">{mat.title}</p>
                       {mat.contentUrl && (
                         <a
                           href={mat.contentUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs text-indigo-600 hover:underline flex items-center mt-0.5 truncate"
+                          className="text-xs text-blue-600 hover:underline flex items-center mt-0.5 truncate"
                         >
                           {mat.contentUrl}
                           <ExternalLink className="w-3 h-3 ml-1 shrink-0" />
                         </a>
                       )}
                       {mat.body && (
-                        <p className="text-xs text-slate-500 truncate mt-0.5">{mat.body}</p>
+                        <p className="text-xs text-slate-600 truncate mt-0.5">{mat.body}</p>
                       )}
                     </div>
                   </div>
@@ -454,7 +454,7 @@ export const CourseEditor: React.FC = () => {
         <div className="flex items-center justify-end space-x-4 pt-4 border-t border-slate-200">
           <Link
             to="/teacher/dashboard"
-            className="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 transition"
+            className="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
           >
             Hủy bỏ
           </Link>
@@ -462,7 +462,7 @@ export const CourseEditor: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition disabled:opacity-50"
+            className="inline-flex items-center px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition disabled:opacity-50"
           >
             {isSubmitting ? (
               <>
@@ -485,13 +485,13 @@ export const CourseEditor: React.FC = () => {
           <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900 flex items-center">
-                <Plus className="w-4 h-4 mr-2 text-indigo-600" />
+                <Plus className="w-4 h-4 mr-2 text-blue-600" />
                 Thêm tài liệu bài giảng
               </h3>
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition"
+                className="text-slate-500 hover:text-slate-600 p-1 rounded-lg transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -515,7 +515,7 @@ export const CourseEditor: React.FC = () => {
                   value={materialTitle}
                   onChange={(e) => setMaterialTitle(e.target.value)}
                   placeholder="VD: Bài 1 - Giới thiệu cấu trúc Component"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                 />
               </div>
 
@@ -530,7 +530,7 @@ export const CourseEditor: React.FC = () => {
                     setMaterialType(newType);
                     setMaterialModalError(null);
                   }}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                 >
                   <option value="video_link">Video bài giảng (URL)</option>
                   <option value="pdf">Tài liệu PDF (Tải lên file hoặc URL)</option>
@@ -554,7 +554,7 @@ export const CourseEditor: React.FC = () => {
                             <CheckCircle2 className="w-5 h-5" />
                           </div>
                           <div className="truncate">
-                            <p className="text-xs font-bold text-slate-800 truncate">{uploadedPdfName}</p>
+                            <p className="text-xs font-bold text-slate-900 truncate">{uploadedPdfName}</p>
                             <p className="text-[11px] text-emerald-700 mt-0.5">Tải lên máy chủ thành công</p>
                           </div>
                         </div>
@@ -573,7 +573,7 @@ export const CourseEditor: React.FC = () => {
                       </div>
                     ) : (
                       /* Khi chưa tải file: hiển thị ô kéo thả / click để chọn file */
-                      <div className="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-xl p-4 text-center transition bg-slate-50/50">
+                      <div className="border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-xl p-4 text-center transition bg-slate-50/50">
                         <input
                           ref={fileInputRef}
                           type="file"
@@ -588,19 +588,19 @@ export const CourseEditor: React.FC = () => {
                           className="cursor-pointer flex flex-col items-center justify-center space-y-2"
                         >
                           {isUploadingPdf ? (
-                            <div className="flex items-center space-x-2 text-indigo-600 py-2">
+                            <div className="flex items-center space-x-2 text-blue-600 py-2">
                               <Loader2 className="w-6 h-6 animate-spin" />
                               <span className="text-xs font-semibold">Đang tải file PDF lên máy chủ...</span>
                             </div>
                           ) : (
                             <div className="flex flex-col items-center text-slate-600 py-1">
-                              <div className="w-9 h-9 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-1">
+                              <div className="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-1">
                                 <Upload className="w-4 h-4" />
                               </div>
-                              <span className="text-xs font-semibold text-indigo-600 hover:underline">
+                              <span className="text-xs font-semibold text-blue-600 hover:underline">
                                 Bấm để chọn file PDF (.pdf)
                               </span>
-                              <span className="text-[11px] text-slate-400 mt-0.5">
+                              <span className="text-[11px] text-slate-500 mt-0.5">
                                 Kích thước tối đa 20MB
                               </span>
                             </div>
@@ -615,7 +615,7 @@ export const CourseEditor: React.FC = () => {
                       Đường dẫn file PDF (Tự động điền sau khi upload hoặc nhập link ngoài) <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative rounded-xl shadow-sm">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
                         <Paperclip className="w-4 h-4" />
                       </div>
                       <input
@@ -624,7 +624,7 @@ export const CourseEditor: React.FC = () => {
                         value={materialContentUrl}
                         onChange={(e) => setMaterialContentUrl(e.target.value)}
                         placeholder="https://... hoặc link sau khi tải lên"
-                        className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   </div>
@@ -643,7 +643,7 @@ export const CourseEditor: React.FC = () => {
                     value={materialContentUrl}
                     onChange={(e) => setMaterialContentUrl(e.target.value)}
                     placeholder="https://youtube.com/watch?v=..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                   />
                 </div>
               )}
@@ -660,7 +660,7 @@ export const CourseEditor: React.FC = () => {
                     value={materialBody}
                     onChange={(e) => setMaterialBody(e.target.value)}
                     placeholder="Nhập nội dung bài đọc lý thuyết, ghi chú bài học..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                   />
                 </div>
               )}
@@ -675,7 +675,7 @@ export const CourseEditor: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition"
+                  className="flex-1 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
                 >
                   Thêm vào danh sách
                 </button>

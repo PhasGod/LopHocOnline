@@ -15,9 +15,9 @@ import {
 } from 'lucide-react';
 
 const COURSE_COLORS = [
-  'bg-indigo-50 text-indigo-700 border-indigo-200',
+  'bg-blue-50 text-blue-700 border-blue-200',
   'bg-emerald-50 text-emerald-700 border-emerald-200',
-  'bg-violet-50 text-violet-700 border-violet-200',
+  'bg-blue-50 text-blue-700 border-blue-200',
   'bg-amber-50 text-amber-800 border-amber-200',
   'bg-rose-50 text-rose-700 border-rose-200',
   'bg-cyan-50 text-cyan-700 border-cyan-200',
@@ -149,8 +149,8 @@ export const StudentCalendar: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-[65vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-        <p className="mt-3 text-sm font-medium text-slate-500">
+        <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+        <p className="mt-3 text-sm font-medium text-slate-600">
           Đang tải lịch học...
         </p>
       </div>
@@ -162,14 +162,14 @@ export const StudentCalendar: React.FC = () => {
       {/* Header */}
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="inline-flex items-center space-x-2 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-1">
+          <div className="inline-flex items-center space-x-2 text-blue-600 text-xs font-bold uppercase tracking-wider mb-1">
             <CalendarIcon className="w-4 h-4" />
             <span>Lịch hạn nộp (Calendar)</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Lịch Bài tập &amp; Quiz
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Theo dõi hạn nộp của tất cả Bài tập và bài Quiz theo từng ngày, bấm vào sự kiện để mở bài làm.
           </p>
         </div>
@@ -188,7 +188,7 @@ export const StudentCalendar: React.FC = () => {
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="px-3 text-sm font-bold text-slate-800 min-w-[140px] text-center capitalize">
+          <span className="px-3 text-sm font-bold text-slate-900 min-w-[140px] text-center capitalize">
             Tháng {currentMonth.getMonth() + 1} / {currentMonth.getFullYear()}
           </span>
           <button
@@ -209,7 +209,7 @@ export const StudentCalendar: React.FC = () => {
               const now = new Date();
               setCurrentMonth(new Date(now.getFullYear(), now.getMonth(), 1));
             }}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition"
           >
             Hôm nay
           </button>
@@ -229,7 +229,7 @@ export const StudentCalendar: React.FC = () => {
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="py-3 text-center text-xs font-bold text-slate-500 uppercase tracking-wider"
+              className="py-3 text-center text-xs font-bold text-slate-600 uppercase tracking-wider"
             >
               {day}
             </div>
@@ -253,10 +253,10 @@ export const StudentCalendar: React.FC = () => {
                   <span
                     className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
                       isToday
-                        ? 'bg-indigo-600 text-white shadow-sm'
+                        ? 'bg-blue-600 text-white shadow-sm'
                         : cell.inMonth
-                        ? 'text-slate-800'
-                        : 'text-slate-400'
+                        ? 'text-slate-900'
+                        : 'text-slate-500'
                     }`}
                   >
                     {cell.date.getDate()}
@@ -298,7 +298,7 @@ export const StudentCalendar: React.FC = () => {
         </h2>
 
         {monthEvents.length === 0 ? (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600">
             Không có bài tập hay bài Quiz nào có hạn nộp trong tháng này.
           </p>
         ) : (
@@ -314,8 +314,8 @@ export const StudentCalendar: React.FC = () => {
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                       ev.kind === 'quiz'
-                        ? 'bg-violet-50 text-violet-600'
-                        : 'bg-indigo-50 text-indigo-600'
+                        ? 'bg-blue-50 text-blue-600'
+                        : 'bg-blue-50 text-blue-600'
                     }`}
                   >
                     {ev.kind === 'quiz' ? (
@@ -325,17 +325,17 @@ export const StudentCalendar: React.FC = () => {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-800 truncate">
+                    <p className="text-sm font-bold text-slate-900 truncate">
                       {ev.title}
                     </p>
-                    <p className="text-xs text-slate-500 truncate">
+                    <p className="text-xs text-slate-600 truncate">
                       {ev.courseTitle} · {ev.kind === 'quiz' ? 'Quiz' : 'Bài tập'}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center space-x-3 shrink-0">
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-600">
                     {ev.dueDate
                       ? new Date(ev.dueDate).toLocaleString('vi-VN')
                       : ''}
@@ -346,7 +346,7 @@ export const StudentCalendar: React.FC = () => {
                       Đạt ({ev.score}/{ev.maxScore})
                     </span>
                   ) : ev.status === 'submitted' ? (
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
                       <Clock className="w-3 h-3 mr-1" />
                       Đã nộp
                     </span>

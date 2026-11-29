@@ -45,22 +45,31 @@ export const enrollCourse = async (
       );
     }
 
-    // Kiểm tra nếu sinh viên đã ghi danh vào khóa học này rồi thì trả về lỗi 400
+    // Kiểm tra nếu sinh viên đã gửi yêu cầu hoặc đã ghi danh vào khóa học này rồi
     const existingEnrollment = await Enrollment.findOne({
       student: req.user._id,
       course: courseId
     });
 
     if (existingEnrollment) {
+      if (existingEnrollment.approvalStatus === 'pending') {
+        return next(
+          new ErrorResponse(
+            'Bạn đã gửi yêu cầu đăng ký khóa học này và đang chờ Admin phê duyệt',
+            400
+          )
+        );
+      }
       return next(
         new ErrorResponse('Bạn đã ghi danh vào khóa học này rồi', 400)
       );
     }
 
-    // Tạo bản ghi ghi danh mới
+    // Tạo bản ghi ghi danh mới ở trạng thái chờ Admin phê duyệt (pending)
     const enrollment = await Enrollment.create({
       student: req.user._id,
       course: courseId,
+      approvalStatus: 'pending',
       enrolledAt: new Date()
     });
 
@@ -76,7 +85,7 @@ export const enrollCourse = async (
 
     res.status(201).json({
       success: true,
-      message: 'Ghi danh khóa học thành công',
+      message: 'Đã gửi yêu cầu đăng ký khóa học, vui lòng chờ Admin phê duyệt',
       data: populatedEnrollment || enrollment
     });
   } catch (error) {
@@ -113,14 +122,23 @@ export const getMyEnrolledCourses = async (
       .sort({ enrolledAt: -1 });
 
     const validEnrollments = enrollments.filter((e) => Boolean(e.course));
+    const approvedList = validEnrollments.filter(
+      (e) => e.approvalStatus !== 'pending'
+    );
     const summaries = await computeProgressForStudentEnrollments(
       req.user._id.toString(),
-      validEnrollments
+      approvedList
     );
 
-    const data = validEnrollments.map((enrollment, idx) => ({
+    const summaryById = new Map<string, (typeof summaries)[number]>();
+    approvedList.forEach((e, idx) => {
+      summaryById.set(e._id.toString(), summaries[idx]);
+    });
+
+    const data = validEnrollments.map((enrollment) => ({
       ...enrollment.toObject(),
-      progress: summaries[idx]
+      approvalStatus: enrollment.approvalStatus || 'approved',
+      progress: summaryById.get(enrollment._id.toString()),
     }));
 
     res.status(200).json({
@@ -177,8 +195,11 @@ export const getStudentsInCourse = async (
       );
     }
 
-    // Lấy danh sách ghi danh và populate thông tin sinh viên
-    const enrollments = await Enrollment.find({ course: courseId })
+    // Lấy danh sách ghi danh đã được duyệt và populate thông tin sinh viên
+    const enrollments = await Enrollment.find({
+      course: courseId,
+      approvalStatus: { $ne: 'pending' },
+    })
       .populate('student', 'name email avatar role')
       .sort({ enrolledAt: -1 });
 
@@ -230,6 +251,12 @@ export const toggleMaterialCompletion = async (
     if (!enrollment) {
       return next(
         new ErrorResponse('Bạn chưa ghi danh vào khóa học này', 403)
+      );
+    }
+
+    if (enrollment.approvalStatus === 'pending') {
+      return next(
+        new ErrorResponse('Yêu cầu ghi danh của bạn đang chờ Admin phê duyệt', 403)
       );
     }
 
@@ -317,6 +344,12 @@ export const getCourseProgress = async (
       );
     }
 
+    if (enrollment.approvalStatus === 'pending') {
+      return next(
+        new ErrorResponse('Yêu cầu ghi danh của bạn đang chờ Admin phê duyệt', 403)
+      );
+    }
+
     const progress = await syncEnrollmentProgress(
       req.user._id.toString(),
       courseId
@@ -361,7 +394,17 @@ export const getStudentOverview = async (
       })
       .sort({ enrolledAt: -1 });
 
-    const validEnrollments = enrollments.filter((e) => Boolean(e.course));
+    const allValidEnrollments = enrollments.filter((e) => Boolean(e.course));
+    const validEnrollments = allValidEnrollments.filter(
+      (e) => e.approvalStatus !== 'pending'
+    );
+    const pendingEnrollments = allValidEnrollments
+      .filter((e) => e.approvalStatus === 'pending')
+      .map((e) => ({
+        ...e.toObject(),
+        approvalStatus: 'pending' as const,
+      }));
+
     const summaries = await computeProgressForStudentEnrollments(
       req.user._id.toString(),
       validEnrollments
@@ -369,6 +412,7 @@ export const getStudentOverview = async (
 
     const enrichedEnrollments = validEnrollments.map((enrollment, idx) => ({
       ...enrollment.toObject(),
+      approvalStatus: 'approved' as const,
       progress: summaries[idx],
     }));
 
@@ -589,6 +633,7 @@ export const getStudentOverview = async (
       success: true,
       data: {
         enrollments: enrichedEnrollments,
+        pendingEnrollments,
         calendarEvents,
         todoItems,
         recentGrades,

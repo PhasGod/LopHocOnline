@@ -138,6 +138,7 @@ export interface IQuizAttempt {
 export type IQuizAttemptDocument = HydratedDocument<IQuizAttempt>;
 
 export type EnrollmentStatus = 'in_progress' | 'completed';
+export type EnrollmentApprovalStatus = 'pending' | 'approved';
 
 export interface ICourseProgressSummary {
   progressPercent: number;
@@ -157,6 +158,7 @@ export interface ICourseProgressSummary {
 export interface IEnrollment {
   student: Types.ObjectId | IUser;
   course: Types.ObjectId | ICourse;
+  approvalStatus: EnrollmentApprovalStatus;
   enrolledAt: Date;
   completedMaterials: Types.ObjectId[];
   status: EnrollmentStatus;

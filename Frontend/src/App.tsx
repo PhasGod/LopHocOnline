@@ -36,6 +36,7 @@ import { QuizResults } from './pages/teacher/QuizResults';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminUserManagement } from './pages/admin/AdminUserManagement';
 import { AdminCategoryManagement } from './pages/admin/AdminCategoryManagement';
+import { AdminCourseManagement } from './pages/admin/AdminCourseManagement';
 
 const currentYear = new Date().getFullYear();
 
@@ -81,7 +82,7 @@ const AppRoutes: React.FC = () => (
       <Route path="/admin" element={<AdminDashboard />} />
       <Route path="/admin/users" element={<AdminUserManagement />} />
       <Route path="/admin/categories" element={<AdminCategoryManagement />} />
-      <Route path="/admin/courses" element={<CourseCatalog />} />
+      <Route path="/admin/courses" element={<AdminCourseManagement />} />
     </Route>
 
     {/* ================= 404 CATCH-ALL ================= */}
@@ -101,7 +102,7 @@ const AppShell: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] font-sans text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
       {/* Thanh điều hướng Navbar toàn cục */}
       <Navbar />
 

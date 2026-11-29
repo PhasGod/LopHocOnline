@@ -13,6 +13,11 @@ const enrollmentSchema = new Schema<IEnrollmentDocument>(
       ref: 'Course',
       required: [true, 'Vui lòng chỉ định khóa học']
     },
+    approvalStatus: {
+      type: String,
+      enum: ['pending', 'approved'],
+      default: 'pending'
+    },
     enrolledAt: {
       type: Date,
       default: Date.now

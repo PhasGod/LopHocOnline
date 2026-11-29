@@ -60,7 +60,7 @@ export const AdminUsers: React.FC = () => {
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
           Quản lý người dùng
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-600">
           Xem danh sách và quản lý quyền truy cập của toàn bộ học viên, giảng viên và quản trị viên.
         </p>
       </div>
@@ -68,7 +68,7 @@ export const AdminUsers: React.FC = () => {
       {/* Search Input */}
       <div className="mb-6 max-w-md">
         <div className="relative rounded-xl shadow-sm">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
             <Search className="w-5 h-5" />
           </div>
           <input
@@ -76,7 +76,7 @@ export const AdminUsers: React.FC = () => {
             placeholder="Tìm theo tên hoặc email..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="block w-full pl-11 pr-4 py-2.5 sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+            className="block w-full pl-11 pr-4 py-2.5 sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
           />
         </div>
       </div>
@@ -92,14 +92,14 @@ export const AdminUsers: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="py-16 flex flex-col items-center justify-center">
-            <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
-            <p className="mt-3 text-sm text-slate-500">Đang tải danh sách người dùng...</p>
+            <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+            <p className="mt-3 text-sm text-slate-600">Đang tải danh sách người dùng...</p>
           </div>
         ) : filteredUsers.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
                   <th className="py-3.5 px-6">Họ và tên</th>
                   <th className="py-3.5 px-6">Email</th>
                   <th className="py-3.5 px-6">Vai trò</th>
@@ -110,7 +110,7 @@ export const AdminUsers: React.FC = () => {
               <tbody className="divide-y divide-slate-100 text-sm">
                 {filteredUsers.map((u) => (
                   <tr key={u._id} className="hover:bg-slate-50/60 transition">
-                    <td className="py-4 px-6 font-semibold text-slate-800">{u.name}</td>
+                    <td className="py-4 px-6 font-semibold text-slate-900">{u.name}</td>
                     <td className="py-4 px-6 text-slate-600">{u.email}</td>
                     <td className="py-4 px-6">
                       <span
@@ -118,7 +118,7 @@ export const AdminUsers: React.FC = () => {
                           u.role === 'admin'
                             ? 'bg-rose-100 text-rose-800'
                             : u.role === 'teacher'
-                            ? 'bg-indigo-100 text-indigo-800'
+                            ? 'bg-blue-100 text-blue-800'
                             : 'bg-emerald-100 text-emerald-800'
                         }`}
                       >
@@ -164,8 +164,8 @@ export const AdminUsers: React.FC = () => {
             </table>
           </div>
         ) : (
-          <div className="py-12 text-center text-slate-500">
-            <Users className="w-8 h-8 mx-auto text-slate-400 mb-2" />
+          <div className="py-12 text-center text-slate-600">
+            <Users className="w-8 h-8 mx-auto text-slate-500 mb-2" />
             <p>Không tìm thấy người dùng phù hợp.</p>
           </div>
         )}

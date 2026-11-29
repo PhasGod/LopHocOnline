@@ -54,8 +54,8 @@ export const QuizResults: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-        <p className="mt-4 text-sm text-slate-500">Đang tải kết quả làm bài...</p>
+        <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+        <p className="mt-4 text-sm text-slate-600">Đang tải kết quả làm bài...</p>
       </div>
     );
   }
@@ -98,7 +98,7 @@ export const QuizResults: React.FC = () => {
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200/90 p-6 mb-6 shadow-sm">
-        <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">
+        <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-100">
           {courseTitle}
         </span>
         <h1 className="text-2xl font-extrabold text-slate-900 mt-2">
@@ -106,16 +106,16 @@ export const QuizResults: React.FC = () => {
         </h1>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center space-x-3">
-            <Users className="w-6 h-6 text-indigo-600" />
+            <Users className="w-6 h-6 text-blue-600" />
             <div>
-              <p className="text-xs text-slate-500">Tổng lượt làm bài</p>
+              <p className="text-xs text-slate-600">Tổng lượt làm bài</p>
               <p className="text-lg font-extrabold text-slate-900">{attempts.length} lượt</p>
             </div>
           </div>
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center space-x-3">
             <Award className="w-6 h-6 text-amber-500" />
             <div>
-              <p className="text-xs text-slate-500">Điểm trung bình</p>
+              <p className="text-xs text-slate-600">Điểm trung bình</p>
               <p className="text-lg font-extrabold text-slate-900">
                 {avgScore !== null ? `${avgScore}/${quiz?.maxScore}` : 'Chưa có'}
               </p>
@@ -124,7 +124,7 @@ export const QuizResults: React.FC = () => {
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center space-x-3">
             <CheckCircle2 className="w-6 h-6 text-emerald-600" />
             <div>
-              <p className="text-xs text-slate-500">Lượt đạt (≥ {passingScore})</p>
+              <p className="text-xs text-slate-600">Lượt đạt (≥ {passingScore})</p>
               <p className="text-lg font-extrabold text-slate-900">
                 {passedAttempts} / {attempts.length}
               </p>
@@ -136,8 +136,8 @@ export const QuizResults: React.FC = () => {
       {attempts.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200/90 p-12 text-center">
           <HelpCircle className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-bold text-slate-800">Chưa có sinh viên nào làm Quiz</h3>
-          <p className="text-xs text-slate-500 mt-1">
+          <h3 className="text-base font-bold text-slate-900">Chưa có sinh viên nào làm Quiz</h3>
+          <p className="text-xs text-slate-600 mt-1">
             Khi sinh viên hoàn thành bài trắc nghiệm, kết quả sẽ hiển thị tại đây.
           </p>
         </div>
@@ -146,7 +146,7 @@ export const QuizResults: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
                   <th className="py-3.5 px-5">Sinh viên</th>
                   <th className="py-3.5 px-5">Thời gian nộp</th>
                   <th className="py-3.5 px-5">Điểm số</th>
@@ -171,8 +171,8 @@ export const QuizResults: React.FC = () => {
                   return (
                     <tr key={att._id} className="hover:bg-slate-50/60 transition">
                       <td className="py-3.5 px-5">
-                        <p className="font-semibold text-slate-800">{studentName}</p>
-                        <p className="text-xs text-slate-500">{studentEmail}</p>
+                        <p className="font-semibold text-slate-900">{studentName}</p>
+                        <p className="text-xs text-slate-600">{studentEmail}</p>
                       </td>
                       <td className="py-3.5 px-5 text-xs text-slate-600">
                         {new Date(att.submittedAt).toLocaleString('vi-VN')}
@@ -186,7 +186,7 @@ export const QuizResults: React.FC = () => {
                         <span className="font-bold text-slate-900">
                           {att.score}/{maxScore}
                         </span>
-                        <span className="text-xs text-slate-500 ml-1.5">
+                        <span className="text-xs text-slate-600 ml-1.5">
                           ({score10}/10 · {scale4.letterGrade})
                         </span>
                       </td>
@@ -207,7 +207,7 @@ export const QuizResults: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSelectedAttempt(att)}
-                          className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition"
+                          className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition"
                         >
                           <Eye className="w-3.5 h-3.5 mr-1" />
                           Xem bài làm
@@ -234,7 +234,7 @@ export const QuizResults: React.FC = () => {
                     ? selectedAttempt.student.name
                     : 'Sinh viên'}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   Điểm: <strong>{selectedAttempt.score}/{quiz.maxScore}</strong> · Nộp lúc{' '}
                   {new Date(selectedAttempt.submittedAt).toLocaleString('vi-VN')}
                 </p>
@@ -242,7 +242,7 @@ export const QuizResults: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedAttempt(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-600"
               >
                 <X className="w-5 h-5" />
               </button>

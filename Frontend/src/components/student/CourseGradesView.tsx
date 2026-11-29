@@ -46,28 +46,28 @@ export const CourseGradesView: React.FC<CourseGradesViewProps> = ({
       <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-extrabold text-slate-900 flex items-center">
-            <Award className="w-5 h-5 mr-2 text-indigo-600" />
+            <Award className="w-5 h-5 mr-2 text-blue-600" />
             Bảng điểm chi tiết môn học
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-600 mt-1">
             Tổng hợp toàn bộ điểm Bài tập (Assignment) và Trắc nghiệm (Quiz) đã được công khai.
           </p>
         </div>
 
-        <div className="flex items-center gap-4 bg-indigo-50/70 border border-indigo-100 rounded-2xl px-5 py-3 shrink-0">
+        <div className="flex items-center gap-4 bg-blue-50/70 border border-blue-100 rounded-2xl px-5 py-3 shrink-0">
           <div>
-            <p className="text-[11px] font-bold uppercase text-slate-500">
+            <p className="text-[11px] font-bold uppercase text-slate-600">
               Điểm TB môn học
             </p>
-            <p className="text-xl font-black text-indigo-700">
+            <p className="text-xl font-black text-blue-700">
               {progress && progress.averageScore10 !== null
                 ? `${progress.averageScore10}/10`
                 : 'Chưa có'}
             </p>
           </div>
           {progress && progress.gpa4 !== null && (
-            <div className="pl-4 border-l border-indigo-200 text-right">
-              <p className="text-[11px] font-bold uppercase text-slate-500">
+            <div className="pl-4 border-l border-blue-200 text-right">
+              <p className="text-[11px] font-bold uppercase text-slate-600">
                 Hệ 4 / Điểm chữ
               </p>
               <p className="text-lg font-black text-slate-900">
@@ -82,10 +82,10 @@ export const CourseGradesView: React.FC<CourseGradesViewProps> = ({
       {totalAssessments === 0 ? (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center shadow-sm">
           <Award className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-bold text-slate-800">
+          <h3 className="text-base font-bold text-slate-900">
             Chưa có đầu điểm nào trong khóa học
           </h3>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-600 mt-1">
             Khi giảng viên công khai Bài tập hoặc Quiz, điểm số sẽ hiển thị tại đây.
           </p>
         </div>
@@ -94,7 +94,7 @@ export const CourseGradesView: React.FC<CourseGradesViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
                   <th className="py-3.5 px-5">Đầu điểm</th>
                   <th className="py-3.5 px-4">Hạn nộp</th>
                   <th className="py-3.5 px-4">Trạng thái</th>
@@ -128,12 +128,12 @@ export const CourseGradesView: React.FC<CourseGradesViewProps> = ({
                     >
                       <td className="py-4 px-5">
                         <div className="flex items-center space-x-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                             <FileText className="w-4 h-4" />
                           </div>
                           <div>
-                            <p className="font-bold text-slate-800">{asm.title}</p>
-                            <p className="text-[11px] text-slate-400">
+                            <p className="font-bold text-slate-900">{asm.title}</p>
+                            <p className="text-[11px] text-slate-500">
                               Bài tập · Đạt ≥ {passing}/{asm.maxScore}
                             </p>
                           </div>
@@ -168,7 +168,7 @@ export const CourseGradesView: React.FC<CourseGradesViewProps> = ({
                             )}
                           </div>
                         ) : sub ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                             <Clock className="w-3 h-3 mr-1" />
                             Chờ chấm
                           </span>
@@ -185,27 +185,27 @@ export const CourseGradesView: React.FC<CourseGradesViewProps> = ({
                               {sub.grade}/{asm.maxScore}
                             </span>
                             {scale4 && (
-                              <p className="text-[11px] text-indigo-600 font-semibold">
+                              <p className="text-[11px] text-blue-600 font-semibold">
                                 {score10}/10 · {scale4.letterGrade}
                               </p>
                             )}
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400 italic">—</span>
+                          <span className="text-xs text-slate-500 italic">—</span>
                         )}
                       </td>
                       <td className="py-4 px-4 text-xs text-slate-600 max-w-xs">
                         {sub?.feedback ? (
                           <span className="line-clamp-2 italic">“{sub.feedback}”</span>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-500">—</span>
                         )}
                       </td>
                       <td className="py-4 px-5 text-right">
                         <button
                           type="button"
                           onClick={() => onOpenAssignment(asm._id)}
-                          className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition"
+                          className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition"
                         >
                           Mở
                           <ExternalLink className="w-3 h-3 ml-1" />
@@ -243,12 +243,12 @@ export const CourseGradesView: React.FC<CourseGradesViewProps> = ({
                     >
                       <td className="py-4 px-5">
                         <div className="flex items-center space-x-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                             <HelpCircle className="w-4 h-4" />
                           </div>
                           <div>
-                            <p className="font-bold text-slate-800">{quiz.title}</p>
-                            <p className="text-[11px] text-slate-400">
+                            <p className="font-bold text-slate-900">{quiz.title}</p>
+                            <p className="text-[11px] text-slate-500">
                               Quiz · Đạt ≥ {passing}/{quiz.maxScore}
                             </p>
                           </div>
@@ -288,13 +288,13 @@ export const CourseGradesView: React.FC<CourseGradesViewProps> = ({
                               {quiz.myBestScore}/{quiz.maxScore}
                             </span>
                             {scale4 && (
-                              <p className="text-[11px] text-indigo-600 font-semibold">
+                              <p className="text-[11px] text-blue-600 font-semibold">
                                 {score10}/10 · {scale4.letterGrade}
                               </p>
                             )}
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400 italic">—</span>
+                          <span className="text-xs text-slate-500 italic">—</span>
                         )}
                       </td>
                       <td className="py-4 px-4 text-xs text-slate-600">
@@ -304,7 +304,7 @@ export const CourseGradesView: React.FC<CourseGradesViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenQuiz(quiz._id)}
-                          className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition"
+                          className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition"
                         >
                           Mở
                           <ExternalLink className="w-3 h-3 ml-1" />

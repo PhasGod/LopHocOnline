@@ -133,8 +133,8 @@ export const GradeSubmissions: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-        <p className="mt-4 text-sm text-slate-500">Đang tải danh sách bài nộp...</p>
+        <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+        <p className="mt-4 text-sm text-slate-600">Đang tải danh sách bài nộp...</p>
       </div>
     );
   }
@@ -168,7 +168,7 @@ export const GradeSubmissions: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 mb-8">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-100">
               Bài tập khóa học
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-2">
@@ -188,7 +188,7 @@ export const GradeSubmissions: React.FC = () => {
             </div>
 
             <div className="inline-flex items-center text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
-              <Clock className="w-4 h-4 mr-1.5 text-slate-500" />
+              <Clock className="w-4 h-4 mr-1.5 text-slate-600" />
               Hạn: {assignment?.dueDate ? new Date(assignment.dueDate).toLocaleString('vi-VN') : ''}
             </div>
           </div>
@@ -197,15 +197,15 @@ export const GradeSubmissions: React.FC = () => {
         {/* Stats row */}
         <div className="mt-6 pt-6 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 gap-4">
           <div>
-            <p className="text-xs text-slate-400 font-semibold uppercase">Tổng số bài nộp</p>
-            <p className="text-xl font-bold text-slate-800 mt-0.5">{submissions.length} bài</p>
+            <p className="text-xs text-slate-500 font-semibold uppercase">Tổng số bài nộp</p>
+            <p className="text-xl font-bold text-slate-900 mt-0.5">{submissions.length} bài</p>
           </div>
           <div>
-            <p className="text-xs text-slate-400 font-semibold uppercase">Đã chấm điểm</p>
+            <p className="text-xs text-slate-500 font-semibold uppercase">Đã chấm điểm</p>
             <p className="text-xl font-bold text-emerald-600 mt-0.5">{gradedCount} bài</p>
           </div>
           <div>
-            <p className="text-xs text-slate-400 font-semibold uppercase">Chưa chấm</p>
+            <p className="text-xs text-slate-500 font-semibold uppercase">Chưa chấm</p>
             <p className="text-xl font-bold text-amber-600 mt-0.5">{submissions.length - gradedCount} bài</p>
           </div>
         </div>
@@ -222,8 +222,8 @@ export const GradeSubmissions: React.FC = () => {
         {submissions.length === 0 ? (
           <div className="p-12 text-center">
             <FileText className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-800">Chưa có sinh viên nào nộp bài</h3>
-            <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
+            <h3 className="text-base font-bold text-slate-900">Chưa có sinh viên nào nộp bài</h3>
+            <p className="mt-1 text-xs text-slate-600 max-w-sm mx-auto">
               Khi học viên nộp bài văn bản hoặc tải file lên, bài làm sẽ hiển thị tại danh sách này để thầy/cô chấm điểm.
             </p>
           </div>
@@ -231,7 +231,7 @@ export const GradeSubmissions: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
                   <th className="py-3.5 px-6">Sinh viên</th>
                   <th className="py-3.5 px-6">Thời gian nộp</th>
                   <th className="py-3.5 px-6">Bài nộp (File / Văn bản)</th>
@@ -267,7 +267,7 @@ export const GradeSubmissions: React.FC = () => {
                       {/* Student info */}
                       <td className="py-4 px-6">
                         <div className="flex items-center space-x-3">
-                          <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0">
                             {avatar ? (
                               <img src={avatar} alt={studentName} className="w-full h-full rounded-full object-cover" />
                             ) : (
@@ -275,8 +275,8 @@ export const GradeSubmissions: React.FC = () => {
                             )}
                           </div>
                           <div>
-                            <p className="font-semibold text-slate-800 leading-snug">{studentName}</p>
-                            <p className="text-xs text-slate-400">{studentEmail}</p>
+                            <p className="font-semibold text-slate-900 leading-snug">{studentName}</p>
+                            <p className="text-xs text-slate-500">{studentEmail}</p>
                           </div>
                         </div>
                       </td>
@@ -305,7 +305,7 @@ export const GradeSubmissions: React.FC = () => {
                               href={sub.fileUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
+                              className="inline-flex items-center text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
                             >
                               <ExternalLink className="w-3.5 h-3.5 mr-1 shrink-0" />
                               Xem tệp / URL đính kèm
@@ -317,7 +317,7 @@ export const GradeSubmissions: React.FC = () => {
                               className="inline-flex items-center text-left text-xs text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded transition truncate"
                               title="Bấm để xem đầy đủ văn bản bài làm"
                             >
-                              <FileText className="w-3 h-3 mr-1 shrink-0 text-slate-500" />
+                              <FileText className="w-3 h-3 mr-1 shrink-0 text-slate-600" />
                               <span className="truncate">{sub.textContent}</span>
                             </button>
                           )}
@@ -343,7 +343,7 @@ export const GradeSubmissions: React.FC = () => {
                               {sub.grade} / {maxScore} · {passed ? 'Đạt' : 'Không đạt'}
                             </span>
                             {scale4 && (
-                              <span className="text-[11px] font-semibold text-slate-500 pl-1">
+                              <span className="text-[11px] font-semibold text-slate-600 pl-1">
                                 Hệ 4: {scale4.gpa4.toFixed(1)}/4.0 ({scale4.letterGrade})
                               </span>
                             )}
@@ -363,7 +363,7 @@ export const GradeSubmissions: React.FC = () => {
                             "{sub.feedback}"
                           </p>
                         ) : (
-                          <span className="text-xs text-slate-400 italic">Chưa có nhận xét</span>
+                          <span className="text-xs text-slate-500 italic">Chưa có nhận xét</span>
                         )}
                       </td>
 
@@ -374,7 +374,7 @@ export const GradeSubmissions: React.FC = () => {
                           className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                             isGraded
                               ? 'text-slate-700 bg-slate-100 hover:bg-slate-200'
-                              : 'text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm'
+                              : 'text-white bg-blue-600 hover:bg-blue-700 shadow-sm'
                           }`}
                         >
                           <Award className="w-3.5 h-3.5 mr-1" />
@@ -397,11 +397,11 @@ export const GradeSubmissions: React.FC = () => {
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center">
-                  <Award className="w-4 h-4 mr-2 text-indigo-600" />
+                  <Award className="w-4 h-4 mr-2 text-blue-600" />
                   Chấm điểm & Phản hồi bài nộp
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Sinh viên: <span className="font-semibold text-slate-800">
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Sinh viên: <span className="font-semibold text-slate-900">
                     {typeof selectedSubmission.student === 'object' && selectedSubmission.student
                       ? selectedSubmission.student.name
                       : 'Sinh viên'}
@@ -411,7 +411,7 @@ export const GradeSubmissions: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedSubmission(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition"
+                className="text-slate-500 hover:text-slate-600 p-1 rounded-lg transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -428,7 +428,7 @@ export const GradeSubmissions: React.FC = () => {
                     href={selectedSubmission.fileUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center text-xs font-semibold text-indigo-600 hover:underline"
+                    className="inline-flex items-center text-xs font-semibold text-blue-600 hover:underline"
                   >
                     <ExternalLink className="w-3.5 h-3.5 mr-1" />
                     Mở đường dẫn tệp: {selectedSubmission.fileUrl}
@@ -482,7 +482,7 @@ export const GradeSubmissions: React.FC = () => {
                         <label className="text-xs font-semibold text-slate-700">
                           Điểm số (0 - {modalAllowedMax}{isModalLate ? ` / ${modalMax}` : ''}) <span className="text-rose-500">*</span>
                         </label>
-                        <span className="text-[11px] text-slate-400 flex items-center">
+                        <span className="text-[11px] text-slate-500 flex items-center">
                           <HelpCircle className="w-3 h-3 mr-1" />
                           Đạt từ {getEffectivePassingScore(modalMax, assignment?.passingScore)} điểm
                         </span>
@@ -496,7 +496,7 @@ export const GradeSubmissions: React.FC = () => {
                         value={gradeInput}
                         onChange={(e) => setGradeInput(e.target.value)}
                         placeholder={`VD: ${Math.floor(modalAllowedMax * 0.8)}`}
-                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm font-semibold"
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm font-semibold"
                       />
                       {hasPreview && preview4 && (
                         <div className="mt-2 flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
@@ -519,7 +519,7 @@ export const GradeSubmissions: React.FC = () => {
                   value={feedbackInput}
                   onChange={(e) => setFeedbackInput(e.target.value)}
                   placeholder="Ghi nhận xét ưu điểm, những chỗ cần cải thiện cho sinh viên..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm leading-relaxed"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm leading-relaxed"
                 />
               </div>
 
@@ -535,7 +535,7 @@ export const GradeSubmissions: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmittingGrade}
-                  className="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition disabled:opacity-50"
+                  className="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition disabled:opacity-50"
                 >
                   {isSubmittingGrade ? (
                     <>
@@ -561,19 +561,19 @@ export const GradeSubmissions: React.FC = () => {
           <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900 flex items-center">
-                <MessageSquare className="w-4 h-4 mr-2 text-indigo-600" />
+                <MessageSquare className="w-4 h-4 mr-2 text-blue-600" />
                 Nội dung bài làm của sinh viên
               </h3>
               <button
                 type="button"
                 onClick={() => setViewingTextContent(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition"
+                className="text-slate-500 hover:text-slate-600 p-1 rounded-lg transition"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 max-h-96 overflow-y-auto whitespace-pre-wrap leading-relaxed font-mono">
+            <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 max-h-96 overflow-y-auto whitespace-pre-wrap leading-relaxed font-mono">
               {viewingTextContent}
             </div>
 

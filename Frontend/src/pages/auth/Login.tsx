@@ -75,18 +75,18 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8 bg-white p-8 sm:p-10 rounded-2xl shadow-xl shadow-slate-200/70 border border-slate-100">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gradient-to-br from-[#F8FAFC] via-blue-50/40 to-slate-100 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-8 bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-slate-200/80">
         {/* Header */}
         <div className="text-center">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-300">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-sm">
             <GraduationCap className="w-8 h-8" />
           </div>
           <h2 className="mt-4 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Chào mừng trở lại!
           </h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Đăng nhập vào hệ thống học tập <span className="font-semibold text-indigo-600">LopHocOnline</span>
+          <p className="mt-2 text-sm text-slate-600">
+            Đăng nhập vào hệ thống học tập <span className="font-semibold text-blue-700">LopHocOnline</span>
           </p>
         </div>
 
@@ -123,7 +123,7 @@ export const Login: React.FC = () => {
                 className={`block w-full pl-11 pr-4 py-2.5 sm:text-sm rounded-xl border bg-slate-50/60 focus:bg-white focus:outline-none transition duration-150 ${
                   formErrors.email
                     ? 'border-rose-300 text-rose-900 focus:ring-2 focus:ring-rose-500 focus:border-rose-500'
-                    : 'border-slate-200 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'
+                    : 'border-slate-200 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500'
                 }`}
               />
             </div>
@@ -147,7 +147,7 @@ export const Login: React.FC = () => {
                   e.preventDefault();
                   alert('Vui lòng liên hệ quản trị viên hệ thống để đặt lại mật khẩu.');
                 }}
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-500"
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700"
               >
                 Quên mật khẩu?
               </a>
@@ -170,7 +170,7 @@ export const Login: React.FC = () => {
                 className={`block w-full pl-11 pr-11 py-2.5 sm:text-sm rounded-xl border bg-slate-50/60 focus:bg-white focus:outline-none transition duration-150 ${
                   formErrors.password
                     ? 'border-rose-300 text-rose-900 focus:ring-2 focus:ring-rose-500 focus:border-rose-500'
-                    : 'border-slate-200 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500'
+                    : 'border-slate-200 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500'
                 }`}
               />
               <button
@@ -193,7 +193,7 @@ export const Login: React.FC = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full mt-2 flex items-center justify-center py-3 px-4 border border-transparent rounded-xl shadow-md shadow-indigo-200 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed transition duration-150"
+            className="w-full mt-2 flex items-center justify-center py-2.5 px-5 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
           >
             {isSubmitting ? (
               <>
@@ -218,21 +218,21 @@ export const Login: React.FC = () => {
             <button
               type="button"
               onClick={() => handleFillDemo('student@example.com')}
-              className="py-1.5 px-2 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition"
+              className="py-1.5 px-2 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition"
             >
               Học viên
             </button>
             <button
               type="button"
               onClick={() => handleFillDemo('teacher@example.com')}
-              className="py-1.5 px-2 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition"
+              className="py-1.5 px-2 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition"
             >
               Giảng viên
             </button>
             <button
               type="button"
               onClick={() => handleFillDemo('admin@example.com')}
-              className="py-1.5 px-2 text-xs font-semibold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition"
+              className="py-1.5 px-2 text-xs font-semibold rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition"
             >
               Admin
             </button>
@@ -242,7 +242,7 @@ export const Login: React.FC = () => {
         {/* Footer chuyển sang trang đăng ký */}
         <div className="text-center text-sm text-slate-600">
           Chưa có tài khoản?{' '}
-          <Link to="/register" className="font-bold text-indigo-600 hover:text-indigo-500 hover:underline">
+          <Link to="/register" className="font-bold text-blue-600 hover:text-blue-700 hover:underline">
             Đăng ký ngay
           </Link>
         </div>

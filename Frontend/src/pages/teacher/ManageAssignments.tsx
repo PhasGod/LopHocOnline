@@ -323,8 +323,8 @@ export const ManageAssignments: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-        <p className="mt-4 text-sm text-slate-500">Đang tải danh sách bài tập &amp; Quiz...</p>
+        <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+        <p className="mt-4 text-sm text-slate-600">Đang tải danh sách bài tập &amp; Quiz...</p>
       </div>
     );
   }
@@ -349,13 +349,13 @@ export const ManageAssignments: React.FC = () => {
       {/* Header */}
       <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">
+          <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-100">
             Khóa học: {course?.title || 'Khóa học'}
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-2">
             Quản lý Bài tập &amp; Quiz
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Chuẩn bị bài tập hoặc Quiz ở chế độ Private, bật Public khi sẵn sàng, đóng/mở nộp bài và theo dõi kết quả.
           </p>
         </div>
@@ -363,7 +363,7 @@ export const ManageAssignments: React.FC = () => {
         {activeTab === 'assignments' && (
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
           >
             <Plus className="w-4 h-4 mr-2" />
             Giao bài tập mới
@@ -378,8 +378,8 @@ export const ManageAssignments: React.FC = () => {
           onClick={() => handleSwitchTab('assignments')}
           className={`inline-flex items-center px-4 py-2.5 text-sm font-bold border-b-2 transition ${
             activeTab === 'assignments'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-blue-600 text-blue-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <FileText className="w-4 h-4 mr-2" />
@@ -394,8 +394,8 @@ export const ManageAssignments: React.FC = () => {
           onClick={() => handleSwitchTab('quizzes')}
           className={`inline-flex items-center px-4 py-2.5 text-sm font-bold border-b-2 transition ${
             activeTab === 'quizzes'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-blue-600 text-blue-600'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <HelpCircle className="w-4 h-4 mr-2" />
@@ -415,16 +415,16 @@ export const ManageAssignments: React.FC = () => {
         />
       ) : assignments.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200/90 p-12 text-center">
-          <div className="w-16 h-16 rounded-full bg-indigo-50 flex items-center justify-center mx-auto text-indigo-500 mb-4">
+          <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mx-auto text-blue-500 mb-4">
             <FileText className="w-8 h-8" />
           </div>
-          <h3 className="text-lg font-bold text-slate-800">Khóa học này chưa có bài tập nào</h3>
-          <p className="mt-2 text-sm text-slate-500 max-w-md mx-auto">
+          <h3 className="text-lg font-bold text-slate-900">Khóa học này chưa có bài tập nào</h3>
+          <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
             Bấm vào nút "Giao bài tập mới" để tạo đề bài (có thể để Private chuẩn bị trước rồi Public sau).
           </p>
           <button
             onClick={openCreateModal}
-            className="mt-5 inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition"
+            className="mt-5 inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
           >
             <Plus className="w-4 h-4 mr-1.5" />
             Tạo bài tập đầu tiên
@@ -450,7 +450,7 @@ export const ManageAssignments: React.FC = () => {
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                           isPublic
-                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            ? 'bg-blue-50 text-blue-700 border-blue-200'
                             : 'bg-slate-100 text-slate-700 border-slate-300'
                         }`}
                       >
@@ -495,7 +495,7 @@ export const ManageAssignments: React.FC = () => {
                   </h3>
 
                   {assignment.instructions && (
-                    <p className="mt-2 text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                    <p className="mt-2 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                       {assignment.instructions}
                     </p>
                   )}
@@ -505,26 +505,26 @@ export const ManageAssignments: React.FC = () => {
                       href={assignment.attachmentUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-2.5 inline-flex items-center text-xs font-semibold text-indigo-600 hover:underline"
+                      className="mt-2.5 inline-flex items-center text-xs font-semibold text-blue-600 hover:underline"
                     >
                       <Paperclip className="w-3.5 h-3.5 mr-1" />
                       {assignment.attachmentName || 'Tài liệu đề bài đính kèm'}
                     </a>
                   )}
 
-                  <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+                  <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
                     <span className="flex items-center">
-                      <Calendar className="w-3.5 h-3.5 mr-1 text-slate-400" />
+                      <Calendar className="w-3.5 h-3.5 mr-1 text-slate-500" />
                       Hạn: {new Date(assignment.dueDate).toLocaleString('vi-VN')}
                     </span>
-                    <span className="text-[11px] font-medium text-slate-500">
+                    <span className="text-[11px] font-medium text-slate-600">
                       {allowLate ? 'Cho phép nộp trễ (90%)' : 'Khóa nộp khi quá hạn'}
                     </span>
                   </div>
 
                   <div className="mt-2 flex items-center text-xs text-slate-600 font-medium gap-3">
                     <span className="flex items-center">
-                      <Users className="w-3.5 h-3.5 mr-1 text-indigo-500" />
+                      <Users className="w-3.5 h-3.5 mr-1 text-blue-500" />
                       {assignment.submissionCount || 0} bài đã nộp
                     </span>
                     {(assignment.ungradedCount || 0) > 0 && (
@@ -545,7 +545,7 @@ export const ManageAssignments: React.FC = () => {
                       className={`inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
                         isPublic
                           ? 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                          : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                          : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
                       }`}
                       title={isPublic ? 'Ẩn sang Private' : 'Công khai cho SV'}
                     >
@@ -571,7 +571,7 @@ export const ManageAssignments: React.FC = () => {
                     >
                       {isAsmOpen ? (
                         <>
-                          <Lock className="w-3.5 h-3.5 mr-1 text-slate-500" />
+                          <Lock className="w-3.5 h-3.5 mr-1 text-slate-600" />
                           Đóng
                         </>
                       ) : (
@@ -589,7 +589,7 @@ export const ManageAssignments: React.FC = () => {
                       onClick={() => openEditModal(assignment)}
                       className="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition"
                     >
-                      <Edit className="w-3.5 h-3.5 mr-1 text-slate-500" />
+                      <Edit className="w-3.5 h-3.5 mr-1 text-slate-600" />
                       Sửa
                     </button>
 
@@ -605,7 +605,7 @@ export const ManageAssignments: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate(`/teacher/assignments/${assignment._id}/grade`)}
-                      className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition"
+                      className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
                     >
                       <CheckCircle className="w-3.5 h-3.5 mr-1" />
                       Chấm điểm
@@ -627,12 +627,12 @@ export const ManageAssignments: React.FC = () => {
               <h3 className="text-base font-bold text-slate-900 flex items-center">
                 {editingAssignment ? (
                   <>
-                    <Edit className="w-4 h-4 mr-2 text-indigo-600" />
+                    <Edit className="w-4 h-4 mr-2 text-blue-600" />
                     Chỉnh sửa bài tập
                   </>
                 ) : (
                   <>
-                    <Plus className="w-4 h-4 mr-2 text-indigo-600" />
+                    <Plus className="w-4 h-4 mr-2 text-blue-600" />
                     Giao bài tập mới cho khóa học
                   </>
                 )}
@@ -640,7 +640,7 @@ export const ManageAssignments: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition"
+                className="text-slate-500 hover:text-slate-600 p-1 rounded-lg transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -664,7 +664,7 @@ export const ManageAssignments: React.FC = () => {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="VD: Bài tập tuần 1 - Xây dựng Component Todo List"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                 />
               </div>
 
@@ -678,10 +678,10 @@ export const ManageAssignments: React.FC = () => {
                     required
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                   />
                   {editingHasSubmissions && (
-                    <p className="text-[11px] text-indigo-600 mt-1">
+                    <p className="text-[11px] text-blue-600 mt-1">
                       Đổi hạn nộp sẽ tự động tính lại trạng thái nộp trễ cho các bài đã nộp.
                     </p>
                   )}
@@ -700,7 +700,7 @@ export const ManageAssignments: React.FC = () => {
                     disabled={editingHasSubmissions}
                     value={maxScore}
                     onChange={(e) => setMaxScore(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm disabled:bg-slate-100 disabled:text-slate-500"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm disabled:bg-slate-100 disabled:text-slate-600"
                   />
                   {editingHasSubmissions && (
                     <p className="text-[11px] text-amber-600 mt-1 flex items-center">
@@ -723,7 +723,7 @@ export const ManageAssignments: React.FC = () => {
                   value={passingScoreInput}
                   onChange={(e) => setPassingScoreInput(e.target.value)}
                   placeholder={`Để trống để dùng mặc định 40% (${getEffectivePassingScore(Number(maxScore) || 10)})`}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                 />
               </div>
 
@@ -736,7 +736,7 @@ export const ManageAssignments: React.FC = () => {
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   placeholder="Mô tả chi tiết yêu cầu bài tập, định dạng nộp file hoặc link Github..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
                 />
               </div>
 
@@ -744,10 +744,10 @@ export const ManageAssignments: React.FC = () => {
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-700 flex items-center">
-                    <Paperclip className="w-3.5 h-3.5 mr-1.5 text-indigo-600" />
+                    <Paperclip className="w-3.5 h-3.5 mr-1.5 text-blue-600" />
                     Đính kèm file PDF hoặc link đề bài (tùy chọn)
                   </span>
-                  <label className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 cursor-pointer transition">
+                  <label className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer transition">
                     {isUploadingPdf ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" />
@@ -775,7 +775,7 @@ export const ManageAssignments: React.FC = () => {
                   value={attachmentUrl}
                   onChange={(e) => setAttachmentUrl(e.target.value)}
                   placeholder="Hoặc dán đường dẫn link đề bài (Google Docs, GitHub, PDF...)"
-                  className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
 
                 {attachmentUrl && (
@@ -814,7 +814,7 @@ export const ManageAssignments: React.FC = () => {
                       onClick={() => setVisibility('private')}
                       className={`flex items-center justify-center px-3 py-2 rounded-xl text-xs font-semibold border transition ${
                         visibility === 'private'
-                          ? 'bg-slate-800 text-white border-slate-800'
+                          ? 'bg-slate-900 text-white border-slate-900'
                           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
@@ -826,7 +826,7 @@ export const ManageAssignments: React.FC = () => {
                       onClick={() => setVisibility('public')}
                       className={`flex items-center justify-center px-3 py-2 rounded-xl text-xs font-semibold border transition ${
                         visibility === 'public'
-                          ? 'bg-indigo-600 text-white border-indigo-600'
+                          ? 'bg-blue-600 text-white border-blue-600'
                           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
@@ -841,7 +841,7 @@ export const ManageAssignments: React.FC = () => {
                     type="checkbox"
                     checked={isOpen}
                     onChange={(e) => setIsOpen(e.target.checked)}
-                    className="w-4 h-4 rounded text-indigo-600"
+                    className="w-4 h-4 rounded text-blue-600"
                   />
                   <span className="text-xs font-semibold text-slate-700">
                     Mở cho phép sinh viên nộp bài
@@ -853,7 +853,7 @@ export const ManageAssignments: React.FC = () => {
                     type="checkbox"
                     checked={allowLateSubmission}
                     onChange={(e) => setAllowLateSubmission(e.target.checked)}
-                    className="w-4 h-4 rounded text-indigo-600"
+                    className="w-4 h-4 rounded text-blue-600"
                   />
                   <span className="text-xs font-semibold text-slate-700">
                     Cho phép nộp trễ sau hạn (giới hạn tối đa 90% điểm)
@@ -873,7 +873,7 @@ export const ManageAssignments: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting || isUploadingPdf}
-                  className="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition disabled:opacity-50"
+                  className="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -903,9 +903,9 @@ export const ManageAssignments: React.FC = () => {
             <h3 className="text-lg font-bold text-slate-900 text-center">
               Xác nhận xóa bài tập
             </h3>
-            <p className="mt-2 text-sm text-slate-500 text-center leading-relaxed">
+            <p className="mt-2 text-sm text-slate-600 text-center leading-relaxed">
               Bạn có chắc chắn muốn xóa bài tập{' '}
-              <strong className="text-slate-800">"{assignmentToDelete.title}"</strong>?
+              <strong className="text-slate-900">"{assignmentToDelete.title}"</strong>?
               {(assignmentToDelete.submissionCount || 0) > 0 && (
                 <span className="block mt-1.5 text-rose-600 font-semibold">
                   Cảnh báo: {assignmentToDelete.submissionCount} bài nộp của sinh viên sẽ bị xóa vĩnh viễn và tiến độ khóa học sẽ được đồng bộ lại.

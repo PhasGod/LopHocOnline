@@ -110,21 +110,21 @@ export const AccountPage: React.FC = () => {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn">
       {/* Header */}
       <div className="mb-8">
-        <div className="inline-flex items-center space-x-2 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-1">
+        <div className="inline-flex items-center space-x-2 text-blue-600 text-xs font-bold uppercase tracking-wider mb-1">
           <UserIcon className="w-4 h-4" />
           <span>Tài khoản &amp; Bảo mật</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
           Hồ sơ cá nhân (Account)
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-600">
           Quản lý tên hiển thị, ảnh đại diện và mật khẩu đăng nhập tài khoản của bạn.
         </p>
       </div>
 
       {/* Summary Banner */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm mb-8 flex flex-col sm:flex-row sm:items-center gap-5">
-        <div className="w-20 h-20 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black text-3xl shrink-0 overflow-hidden border border-indigo-200">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm mb-8 flex flex-col sm:flex-row sm:items-center gap-5">
+        <div className="w-20 h-20 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-3xl shrink-0 overflow-hidden border border-blue-200">
           {avatar || user?.avatar ? (
             <img
               src={avatar || user?.avatar}
@@ -141,12 +141,12 @@ export const AccountPage: React.FC = () => {
             <h2 className="text-xl font-extrabold text-slate-900 truncate">
               {user?.name}
             </h2>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
               <ShieldCheck className="w-3.5 h-3.5 mr-1" />
               {roleLabel}
             </span>
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+          <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-slate-600">
             <span className="flex items-center">
               <Mail className="w-3.5 h-3.5 mr-1.5 text-slate-400" />
               {user?.email}
@@ -163,9 +163,9 @@ export const AccountPage: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Form Cập nhật Hồ sơ */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm">
           <h3 className="text-base font-bold text-slate-900 mb-4 flex items-center">
-            <CheckCircle2 className="w-4 h-4 mr-2 text-indigo-600" />
+            <CheckCircle2 className="w-4 h-4 mr-2 text-blue-600" />
             Thông tin cá nhân
           </h3>
 
@@ -199,7 +199,7 @@ export const AccountPage: React.FC = () => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Nhập họ và tên..."
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
 
@@ -212,14 +212,14 @@ export const AccountPage: React.FC = () => {
                 value={avatar}
                 onChange={(e) => setAvatar(e.target.value)}
                 placeholder="https://example.com/avatar.jpg"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSavingProfile}
-              className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 shadow-sm hover:shadow transition-all disabled:opacity-50"
             >
               {isSavingProfile ? (
                 <>
@@ -237,9 +237,9 @@ export const AccountPage: React.FC = () => {
         </div>
 
         {/* Form Đổi mật khẩu */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm">
           <h3 className="text-base font-bold text-slate-900 mb-4 flex items-center">
-            <KeyRound className="w-4 h-4 mr-2 text-indigo-600" />
+            <KeyRound className="w-4 h-4 mr-2 text-blue-600" />
             Đổi mật khẩu
           </h3>
 
@@ -261,7 +261,7 @@ export const AccountPage: React.FC = () => {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Nhập mật khẩu đang dùng"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
 
@@ -276,7 +276,7 @@ export const AccountPage: React.FC = () => {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Nhập mật khẩu mới"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
 
@@ -291,14 +291,14 @@ export const AccountPage: React.FC = () => {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại mật khẩu mới"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSavingPassword}
-              className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-800 hover:bg-slate-900 shadow-sm transition disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all disabled:opacity-50"
             >
               {isSavingPassword ? (
                 <>

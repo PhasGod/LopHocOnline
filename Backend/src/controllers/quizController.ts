@@ -51,6 +51,7 @@ const ensureCourseQuizAccess = async (
   const enrollment = await Enrollment.findOne({
     course: courseId,
     student: user._id,
+    approvalStatus: { $ne: 'pending' },
   }).select('_id');
 
   if (!enrollment) {
@@ -768,6 +769,7 @@ export const submitQuiz = async (
     const isEnrolled = await Enrollment.findOne({
       course: quiz.course,
       student: req.user._id,
+      approvalStatus: { $ne: 'pending' },
     });
     if (!isEnrolled) {
       return next(

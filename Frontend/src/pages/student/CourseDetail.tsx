@@ -171,8 +171,8 @@ export const CourseDetail: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-        <p className="mt-4 text-sm font-medium text-slate-500">Đang tải nội dung khóa học...</p>
+        <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+        <p className="mt-4 text-sm font-medium text-slate-600">Đang tải nội dung khóa học...</p>
       </div>
     );
   }
@@ -183,8 +183,8 @@ export const CourseDetail: React.FC = () => {
         <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
           <AlertCircle className="w-8 h-8" />
         </div>
-        <h2 className="text-xl font-bold text-slate-800">Không tìm thấy khóa học</h2>
-        <p className="mt-2 text-sm text-slate-500">{errorMessage || 'Khóa học này không tồn tại hoặc đã bị xóa.'}</p>
+        <h2 className="text-xl font-bold text-slate-900">Không tìm thấy khóa học</h2>
+        <p className="mt-2 text-sm text-slate-600">{errorMessage || 'Khóa học này không tồn tại hoặc đã bị xóa.'}</p>
         <div className="mt-6 flex justify-center space-x-3">
           <button
             onClick={() => navigate('/my-courses')}
@@ -194,7 +194,7 @@ export const CourseDetail: React.FC = () => {
           </button>
           <button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition"
+            className="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition"
           >
             Thử lại
           </button>
@@ -209,6 +209,7 @@ export const CourseDetail: React.FC = () => {
   const totalMaterialsCount = courseMeta?.totalMaterialsCount ?? materials.length;
   const canAccessContent = courseMeta?.canAccessContent ?? true;
   const isEnrolled = courseMeta?.isEnrolled ?? false;
+  const isPendingApproval = courseMeta?.approvalStatus === 'pending';
   const progress = enrollment?.progress;
   const completedMaterialIds = new Set<string>(
     (enrollment?.completedMaterials || []).map((mId) => String(mId))
@@ -221,20 +222,20 @@ export const CourseDetail: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn">
       {/* Breadcrumb & Nút quay lại */}
-      <div className="mb-6 flex items-center space-x-2 text-xs sm:text-sm text-slate-500">
-        <Link to="/my-courses" className="hover:text-indigo-600 transition flex items-center">
+      <div className="mb-6 flex items-center space-x-2 text-xs sm:text-sm text-slate-600">
+        <Link to="/my-courses" className="hover:text-blue-600 transition flex items-center">
           <ArrowLeft className="w-4 h-4 mr-1" />
           Khóa học của tôi
         </Link>
         <span>/</span>
-        <span className="text-slate-800 font-semibold truncate max-w-xs sm:max-w-md">{course.title}</span>
+        <span className="text-slate-900 font-semibold truncate max-w-xs sm:max-w-md">{course.title}</span>
       </div>
 
       {/* Course Header Banner */}
       <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm mb-8">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
           <div className="flex-1">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 mb-3">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 mb-3">
               <Layers className="w-3.5 h-3.5" />
               <span>{categoryName}</span>
             </div>
@@ -245,23 +246,23 @@ export const CourseDetail: React.FC = () => {
               {course.description}
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-500">
+            <div className="mt-5 flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-600">
               <div className="flex items-center font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                <UserIcon className="w-4 h-4 mr-1.5 text-slate-400" />
+                <UserIcon className="w-4 h-4 mr-1.5 text-slate-500" />
                 <span>Giảng viên: <strong className="text-slate-700">{teacherName}</strong></span>
               </div>
               <div className="flex items-center font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                <FileText className="w-4 h-4 mr-1.5 text-indigo-500" />
+                <FileText className="w-4 h-4 mr-1.5 text-blue-500" />
                 <span>{totalMaterialsCount} Bài học</span>
               </div>
               {canAccessContent && (
                 <>
                   <div className="flex items-center font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                    <Award className="w-4 h-4 mr-1.5 text-violet-500" />
+                    <Award className="w-4 h-4 mr-1.5 text-blue-500" />
                     <span>{assignments.length} Bài tập</span>
                   </div>
                   <div className="flex items-center font-medium bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                    <HelpCircle className="w-4 h-4 mr-1.5 text-indigo-500" />
+                    <HelpCircle className="w-4 h-4 mr-1.5 text-blue-500" />
                     <span>{quizzes.length} Quiz</span>
                   </div>
                 </>
@@ -273,7 +274,7 @@ export const CourseDetail: React.FC = () => {
           {isEnrolled && progress && (
             <div className="w-full md:w-80 bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 sm:p-5 shrink-0">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
                   Tiến độ khóa học
                 </span>
                 {progress.status === 'completed' ? (
@@ -282,7 +283,7 @@ export const CourseDetail: React.FC = () => {
                     Đã hoàn thành 100%
                   </span>
                 ) : (
-                  <span className="text-sm font-black text-indigo-600">
+                  <span className="text-sm font-black text-blue-600">
                     {progress.progressPercent}%
                   </span>
                 )}
@@ -293,7 +294,7 @@ export const CourseDetail: React.FC = () => {
                   className={`h-full rounded-full transition-all duration-300 ${
                     progress.status === 'completed'
                       ? 'bg-emerald-500'
-                      : 'bg-indigo-600'
+                      : 'bg-blue-600'
                   }`}
                   style={{ width: `${progress.progressPercent}%` }}
                 />
@@ -310,10 +311,10 @@ export const CourseDetail: React.FC = () => {
 
               {progress.averageScore10 !== null && (
                 <div className="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 font-medium">Điểm TB hiện tại:</span>
-                  <span className="font-bold text-slate-800">
+                  <span className="text-slate-600 font-medium">Điểm TB hiện tại:</span>
+                  <span className="font-bold text-slate-900">
                     {progress.averageScore10}/10{' '}
-                    <span className="text-indigo-600">
+                    <span className="text-blue-600">
                       ({progress.gpa4?.toFixed(1)}/4.0 · {progress.letterGrade})
                     </span>
                   </span>
@@ -324,34 +325,55 @@ export const CourseDetail: React.FC = () => {
         </div>
       </div>
 
-      {/* GATING: HỌC VIÊN CHƯA GHI DANH -> HIỂN THỊ NÚT ĐĂNG KÝ + SYLLABUS PREVIEW */}
+      {/* GATING: HỌC VIÊN CHƯA GHI DANH HOẶC ĐANG CHỜ DUYỆT -> HIỂN THỊ TRẠNG THÁI + SYLLABUS PREVIEW */}
       {!canAccessContent ? (
         <div className="space-y-6 animate-fadeIn">
           <div className="bg-white rounded-3xl border border-slate-200/90 p-10 sm:p-12 text-center shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-inner">
-              <Lock className="w-8 h-8" />
+            <div
+              className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner ${
+                isPendingApproval
+                  ? 'bg-amber-50 text-amber-600 border border-amber-200'
+                  : 'bg-blue-50 text-blue-600'
+              }`}
+            >
+              {isPendingApproval ? <Clock className="w-8 h-8" /> : <Lock className="w-8 h-8" />}
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-              Đăng ký khóa học để mở khóa toàn bộ nội dung
+              {isPendingApproval
+                ? 'Yêu cầu đăng ký đang chờ Admin phê duyệt'
+                : 'Đăng ký khóa học để mở khóa toàn bộ nội dung'}
             </h2>
             <p className="mt-2 text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
-              Khóa học này hiện có <strong>{totalMaterialsCount} bài học</strong> cùng hệ thống bài tập, Quiz và theo dõi tiến độ tự động. Hãy ghi danh để bắt đầu học ngay!
+              {isPendingApproval
+                ? 'Bạn đã gửi yêu cầu ghi danh vào khóa học này. Sau khi Quản trị viên (Admin) phê duyệt, toàn bộ bài học, bài tập và Quiz sẽ tự động mở khóa.'
+                : (
+                  <>
+                    Khóa học này hiện có <strong>{totalMaterialsCount} bài học</strong> cùng hệ thống bài tập, Quiz và theo dõi tiến độ tự động. Hãy gửi yêu cầu ghi danh để bắt đầu học!
+                  </>
+                )}
             </p>
             <div className="mt-6 flex justify-center gap-3">
-              <button
-                onClick={handleEnrollHere}
-                disabled={isEnrolling}
-                className="inline-flex items-center px-6 py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition disabled:opacity-60"
-              >
-                {isEnrolling ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Đang ghi danh...
-                  </>
-                ) : (
-                  'Đăng ký học ngay'
-                )}
-              </button>
+              {isPendingApproval ? (
+                <span className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-bold text-amber-700 bg-amber-50 border border-amber-200">
+                  <Clock className="w-4 h-4 mr-2" />
+                  Đang chờ Admin duyệt
+                </span>
+              ) : (
+                <button
+                  onClick={handleEnrollHere}
+                  disabled={isEnrolling}
+                  className="inline-flex items-center px-6 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition disabled:opacity-60"
+                >
+                  {isEnrolling ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Đang gửi yêu cầu...
+                    </>
+                  ) : (
+                    'Đăng ký học ngay'
+                  )}
+                </button>
+              )}
             </div>
           </div>
 
@@ -360,20 +382,20 @@ export const CourseDetail: React.FC = () => {
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-extrabold text-slate-900 flex items-center">
-                  <BookOpen className="w-4 h-4 mr-2 text-indigo-600" />
+                  <BookOpen className="w-4 h-4 mr-2 text-blue-600" />
                   Đề cương &amp; Mục lục bài học (Syllabus Preview)
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Xem trước cấu trúc khóa học trước khi đăng ký. Nội dung chi tiết sẽ mở ngay sau khi ghi danh.
                 </p>
               </div>
-              <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+              <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full">
                 {materials.length} bài học
               </span>
             </div>
 
             {materials.length === 0 ? (
-              <p className="text-sm text-slate-500 italic">
+              <p className="text-sm text-slate-600 italic">
                 Giảng viên chưa cập nhật danh sách bài học cho khóa học này.
               </p>
             ) : (
@@ -388,10 +410,10 @@ export const CourseDetail: React.FC = () => {
                         {idx + 1}
                       </span>
                       <div className="min-w-0">
-                        <p className="font-semibold text-slate-800 truncate">
+                        <p className="font-semibold text-slate-900 truncate">
                           {m.title}
                         </p>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-slate-500">
                           {m.type === 'video_link'
                             ? 'Video bài giảng'
                             : m.type === 'pdf'
@@ -400,7 +422,7 @@ export const CourseDetail: React.FC = () => {
                         </p>
                       </div>
                     </div>
-                    <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+                    <Lock className="w-4 h-4 text-slate-500 shrink-0" />
                   </div>
                 ))}
               </div>
@@ -411,7 +433,7 @@ export const CourseDetail: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Canvas-style Inner Course Navigation Sidebar */}
           <aside className="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 p-3 shadow-sm lg:sticky lg:top-8">
-            <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Menu khóa học
             </p>
             <nav className="mt-1 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
@@ -420,7 +442,7 @@ export const CourseDetail: React.FC = () => {
                 onClick={() => setActiveTab('home')}
                 className={`flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
                   activeTab === 'home'
-                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600'
+                    ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-600'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -433,7 +455,7 @@ export const CourseDetail: React.FC = () => {
                 onClick={() => setActiveTab('materials')}
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
                   activeTab === 'materials'
-                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600'
+                    ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-600'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -451,7 +473,7 @@ export const CourseDetail: React.FC = () => {
                 onClick={() => setActiveTab('assignments')}
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
                   activeTab === 'assignments'
-                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600'
+                    ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-600'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -469,7 +491,7 @@ export const CourseDetail: React.FC = () => {
                 onClick={() => setActiveTab('quizzes')}
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
                   activeTab === 'quizzes'
-                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600'
+                    ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-600'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -487,7 +509,7 @@ export const CourseDetail: React.FC = () => {
                 onClick={() => setActiveTab('grades')}
                 className={`flex items-center space-x-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
                   activeTab === 'grades'
-                    ? 'bg-indigo-50 text-indigo-700 border-l-4 border-indigo-600'
+                    ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-600'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -516,31 +538,31 @@ export const CourseDetail: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('materials')}
-              className="p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 bg-slate-50/70 hover:bg-indigo-50/40 text-left transition"
+              className="p-4 rounded-2xl border border-slate-200 hover:border-blue-300 bg-slate-50/70 hover:bg-blue-50/40 text-left transition"
             >
-              <BookOpen className="w-5 h-5 text-indigo-600 mb-2" />
+              <BookOpen className="w-5 h-5 text-blue-600 mb-2" />
               <p className="text-sm font-bold text-slate-900">Bài học ({materials.length})</p>
-              <p className="text-xs text-slate-500 mt-0.5">Xem video, PDF và tài liệu đọc</p>
+              <p className="text-xs text-slate-600 mt-0.5">Xem video, PDF và tài liệu đọc</p>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('assignments')}
-              className="p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 bg-slate-50/70 hover:bg-indigo-50/40 text-left transition"
+              className="p-4 rounded-2xl border border-slate-200 hover:border-blue-300 bg-slate-50/70 hover:bg-blue-50/40 text-left transition"
             >
-              <Award className="w-5 h-5 text-violet-600 mb-2" />
+              <Award className="w-5 h-5 text-blue-600 mb-2" />
               <p className="text-sm font-bold text-slate-900">Bài tập ({assignments.length})</p>
-              <p className="text-xs text-slate-500 mt-0.5">Nộp bài tự luận &amp; xem nhận xét</p>
+              <p className="text-xs text-slate-600 mt-0.5">Nộp bài tự luận &amp; xem nhận xét</p>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('grades')}
-              className="p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 bg-slate-50/70 hover:bg-indigo-50/40 text-left transition"
+              className="p-4 rounded-2xl border border-slate-200 hover:border-blue-300 bg-slate-50/70 hover:bg-blue-50/40 text-left transition"
             >
               <BarChart3 className="w-5 h-5 text-emerald-600 mb-2" />
               <p className="text-sm font-bold text-slate-900">Bảng điểm (Grades)</p>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 {progress && progress.averageScore10 !== null
                   ? `TB: ${progress.averageScore10}/10 (${progress.letterGrade})`
                   : 'Theo dõi kết quả học tập'}
@@ -555,11 +577,11 @@ export const CourseDetail: React.FC = () => {
         <div className="animate-fadeIn">
           {materials.length === 0 ? (
             <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center shadow-sm">
-              <div className="w-16 h-16 rounded-2xl bg-indigo-50 flex items-center justify-center mx-auto text-indigo-500 mb-4">
+              <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto text-blue-500 mb-4">
                 <BookOpen className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-bold text-slate-800">Chưa có bài học nào</h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <h3 className="text-lg font-bold text-slate-900">Chưa có bài học nào</h3>
+              <p className="mt-1 text-sm text-slate-600">
                 Giảng viên đang biên soạn nội dung và tài liệu cho khóa học này. Hãy quay lại sau nhé!
               </p>
             </div>
@@ -572,10 +594,10 @@ export const CourseDetail: React.FC = () => {
                     {/* Header bài học đang xem */}
                     <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
                       <div>
-                        <span className="text-xs font-semibold text-indigo-600 uppercase tracking-wider">
+                        <span className="text-xs font-semibold text-blue-600 uppercase tracking-wider">
                           Bài học {selectedMaterialIndex + 1} / {materials.length}
                         </span>
-                        <h2 className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
+                        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
                           {selectedMaterial.title}
                         </h2>
                       </div>
@@ -590,7 +612,7 @@ export const CourseDetail: React.FC = () => {
                         )}
                         {selectedMaterial.type === 'pdf' && (
                           <>
-                            <FileText className="w-3.5 h-3.5 mr-1 text-indigo-500" />
+                            <FileText className="w-3.5 h-3.5 mr-1 text-blue-500" />
                             Tài liệu PDF
                           </>
                         )}
@@ -621,26 +643,26 @@ export const CourseDetail: React.FC = () => {
                             </div>
                           ) : selectedMaterial.contentUrl ? (
                             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center">
-                              <Video className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+                              <Video className="w-12 h-12 text-slate-500 mx-auto mb-3" />
                               <p className="text-sm font-semibold text-slate-700">Video liên kết ngoài</p>
                               <a
                                 href={selectedMaterial.contentUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="mt-4 inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition"
+                                className="mt-4 inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
                               >
                                 <span>Mở xem video</span>
                                 <ExternalLink className="w-4 h-4" />
                               </a>
                             </div>
                           ) : (
-                            <p className="text-sm text-slate-500 italic">Chưa có liên kết video cho bài học này.</p>
+                            <p className="text-sm text-slate-600 italic">Chưa có liên kết video cho bài học này.</p>
                           );
                         })()}
 
                         {selectedMaterial.body && (
                           <div className="mt-6 pt-6 border-t border-slate-100">
-                            <h4 className="text-sm font-bold text-slate-800 mb-2">Ghi chú bài giảng:</h4>
+                            <h4 className="text-sm font-bold text-slate-900 mb-2">Ghi chú bài giảng:</h4>
                             <div className="text-sm text-slate-600 leading-relaxed whitespace-pre-line bg-slate-50/70 p-4 rounded-xl border border-slate-100">
                               {selectedMaterial.body}
                             </div>
@@ -652,11 +674,11 @@ export const CourseDetail: React.FC = () => {
                     {/* 2. Nếu là pdf */}
                     {selectedMaterial.type === 'pdf' && (
                       <div className="rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-8 text-center">
-                        <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-inner">
+                        <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4 shadow-inner">
                           <FileText className="w-8 h-8" />
                         </div>
-                        <h3 className="text-lg font-bold text-slate-800">{selectedMaterial.title}</h3>
-                        <p className="mt-1 text-sm text-slate-500">Tài liệu học tập định dạng PDF</p>
+                        <h3 className="text-lg font-bold text-slate-900">{selectedMaterial.title}</h3>
+                        <p className="mt-1 text-sm text-slate-600">Tài liệu học tập định dạng PDF</p>
 
                         {selectedMaterial.contentUrl ? (
                           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -664,7 +686,7 @@ export const CourseDetail: React.FC = () => {
                               href={selectedMaterial.contentUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition"
+                              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition"
                             >
                               <ExternalLink className="w-4 h-4" />
                               <span>Xem tài liệu PDF</span>
@@ -682,12 +704,12 @@ export const CourseDetail: React.FC = () => {
                             </a>
                           </div>
                         ) : (
-                          <p className="mt-4 text-xs text-slate-400 italic">Đường dẫn tệp PDF chưa được cấu hình.</p>
+                          <p className="mt-4 text-xs text-slate-500 italic">Đường dẫn tệp PDF chưa được cấu hình.</p>
                         )}
 
                         {selectedMaterial.body && (
                           <div className="mt-6 text-left border-t border-slate-100 pt-6">
-                            <h4 className="text-sm font-bold text-slate-800 mb-2">Hướng dẫn tham khảo tài liệu:</h4>
+                            <h4 className="text-sm font-bold text-slate-900 mb-2">Hướng dẫn tham khảo tài liệu:</h4>
                             <p className="text-sm text-slate-600 whitespace-pre-line bg-white p-4 rounded-xl border border-slate-100">
                               {selectedMaterial.body}
                             </p>
@@ -719,7 +741,7 @@ export const CourseDetail: React.FC = () => {
                         ← Bài trước
                       </button>
 
-                      <span className="text-xs text-slate-400 font-medium">
+                      <span className="text-xs text-slate-500 font-medium">
                         {selectedMaterialIndex + 1} / {materials.length}
                       </span>
 
@@ -747,7 +769,7 @@ export const CourseDetail: React.FC = () => {
                               </>
                             ) : (
                               <>
-                                <Circle className="w-4 h-4 mr-1.5 text-slate-400" />
+                                <Circle className="w-4 h-4 mr-1.5 text-slate-500" />
                                 Đánh dấu xong
                               </>
                             )}
@@ -775,7 +797,7 @@ export const CourseDetail: React.FC = () => {
                               );
                             }
                           }}
-                          className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition"
+                          className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition"
                         >
                           {isEnrolled && !isSelectedMaterialCompleted
                             ? selectedMaterialIndex === materials.length - 1
@@ -787,15 +809,15 @@ export const CourseDetail: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-center text-slate-500 py-12">Chọn một bài học từ danh sách bên phải để bắt đầu.</p>
+                  <p className="text-center text-slate-600 py-12">Chọn một bài học từ danh sách bên phải để bắt đầu.</p>
                 )}
               </div>
 
               {/* CỘT PHẢI: DANH SÁCH DANH MỤC BÀI HỌC (4 cols) */}
               <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sticky top-24">
                 <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                  <h3 className="font-bold text-slate-800 text-base">Danh sách bài học</h3>
-                  <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+                  <h3 className="font-bold text-slate-900 text-base">Danh sách bài học</h3>
+                  <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
                     {isEnrolled
                       ? `${completedMaterialIds.size}/${materials.length} xong`
                       : `${materials.length} bài`}
@@ -815,7 +837,7 @@ export const CourseDetail: React.FC = () => {
                         onClick={() => setSelectedMaterialIndex(idx)}
                         className={`w-full text-left p-3.5 rounded-2xl flex items-center space-x-3 transition-all duration-150 cursor-pointer ${
                           isSelected
-                            ? 'bg-indigo-50 border border-indigo-200 text-indigo-900 shadow-sm'
+                            ? 'bg-blue-50 border border-blue-200 text-blue-900 shadow-sm'
                             : isCompleted
                             ? 'bg-emerald-50/40 hover:bg-emerald-50 text-slate-700 border border-emerald-100'
                             : 'hover:bg-slate-50 text-slate-700 border border-transparent'
@@ -834,8 +856,8 @@ export const CourseDetail: React.FC = () => {
                               isCompleted
                                 ? 'bg-emerald-500 text-white shadow-sm'
                                 : isSelected
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-slate-100 text-slate-500 hover:bg-indigo-100 hover:text-indigo-600'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-600'
                             }`}
                           >
                             {isToggling ? (
@@ -850,8 +872,8 @@ export const CourseDetail: React.FC = () => {
                           <div
                             className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 text-xs font-bold ${
                               isSelected
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-slate-100 text-slate-500'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-slate-100 text-slate-600'
                             }`}
                           >
                             {idx + 1}
@@ -860,15 +882,15 @@ export const CourseDetail: React.FC = () => {
 
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold truncate leading-tight">{m.title}</p>
-                          <div className="flex items-center space-x-1.5 mt-1 text-[11px] text-slate-400 capitalize">
+                          <div className="flex items-center space-x-1.5 mt-1 text-[11px] text-slate-500 capitalize">
                             {m.type === 'video_link' && <Video className="w-3 h-3 text-rose-500" />}
-                            {m.type === 'pdf' && <FileText className="w-3 h-3 text-indigo-500" />}
+                            {m.type === 'pdf' && <FileText className="w-3 h-3 text-blue-500" />}
                             {m.type === 'reading' && <BookOpen className="w-3 h-3 text-emerald-500" />}
                             <span>{m.type === 'video_link' ? 'Video bài giảng' : m.type === 'pdf' ? 'Tài liệu PDF' : 'Bài đọc'}</span>
                           </div>
                         </div>
 
-                        {isSelected && <PlayCircle className="w-4 h-4 text-indigo-600 flex-shrink-0" />}
+                        {isSelected && <PlayCircle className="w-4 h-4 text-blue-600 flex-shrink-0" />}
                       </div>
                     );
                   })}
@@ -887,8 +909,8 @@ export const CourseDetail: React.FC = () => {
               <div className="w-16 h-16 rounded-2xl bg-amber-50 flex items-center justify-center mx-auto text-amber-500 mb-4 shadow-inner">
                 <Award className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-bold text-slate-800">Chưa có bài tập nào</h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <h3 className="text-lg font-bold text-slate-900">Chưa có bài tập nào</h3>
+              <p className="mt-1 text-sm text-slate-600">
                 Hiện tại khóa học này chưa có bài tập được giao. Bạn hãy ôn luyện các tài liệu bài học nhé!
               </p>
             </div>
@@ -923,10 +945,10 @@ export const CourseDetail: React.FC = () => {
                     <div
                       key={asm._id}
                       onClick={() => navigate(`/assignments/${asm._id}`)}
-                      className="group bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-300 p-6 flex flex-col justify-between hover:shadow-xl hover:shadow-indigo-50/60 transition-all duration-200 cursor-pointer relative overflow-hidden"
+                      className="group bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 p-6 flex flex-col justify-between hover:shadow-md transition-all duration-200 cursor-pointer relative overflow-hidden"
                     >
                       <div className="flex items-start justify-between gap-3 mb-3">
-                        <h3 className="text-lg font-bold text-slate-800 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                        <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1">
                           {asm.title}
                         </h3>
 
@@ -951,7 +973,7 @@ export const CourseDetail: React.FC = () => {
                                 </span>
                               )
                             ) : (
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                 <Clock className="w-3.5 h-3.5 mr-1" />
                                 Đã nộp bài
                               </span>
@@ -971,17 +993,17 @@ export const CourseDetail: React.FC = () => {
                         </div>
                       </div>
 
-                      <p className="text-sm text-slate-500 line-clamp-2 mb-4">
+                      <p className="text-sm text-slate-600 line-clamp-2 mb-4">
                         {asm.instructions || 'Không có hướng dẫn cụ thể cho bài tập này.'}
                       </p>
 
-                      <div className="mb-4 text-xs font-medium text-slate-500">
+                      <div className="mb-4 text-xs font-medium text-slate-600">
                         Điểm đạt tối thiểu: <strong className="text-slate-700">{passingScore}/{asm.maxScore}</strong>
                       </div>
 
-                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
                         <div className="flex items-center">
-                          <Calendar className="w-4 h-4 mr-1 text-slate-400" />
+                          <Calendar className="w-4 h-4 mr-1 text-slate-500" />
                           <span>
                             Hạn nộp:{' '}
                             <strong className="text-slate-700">
@@ -990,7 +1012,7 @@ export const CourseDetail: React.FC = () => {
                           </span>
                         </div>
 
-                        <div className="flex items-center font-bold text-indigo-600 group-hover:translate-x-1 transition-transform">
+                        <div className="flex items-center font-bold text-blue-600 group-hover:translate-x-1 transition-transform">
                           <span>{hasSubmitted ? (isGraded && !passed ? 'Nộp lại' : 'Xem bài nộp') : 'Làm bài'}</span>
                           <ChevronRight className="w-4 h-4 ml-0.5" />
                         </div>
@@ -1009,11 +1031,11 @@ export const CourseDetail: React.FC = () => {
         <div className="animate-fadeIn">
           {quizzes.length === 0 ? (
             <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center shadow-sm">
-              <div className="w-16 h-16 rounded-2xl bg-violet-50 flex items-center justify-center mx-auto text-violet-500 mb-4 shadow-inner">
+              <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto text-blue-500 mb-4 shadow-inner">
                 <HelpCircle className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-bold text-slate-800">Chưa có bài Quiz nào</h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <h3 className="text-lg font-bold text-slate-900">Chưa có bài Quiz nào</h3>
+              <p className="mt-1 text-sm text-slate-600">
                 Giảng viên chưa mở bài kiểm tra trắc nghiệm nào cho khóa học này.
               </p>
             </div>
@@ -1041,11 +1063,11 @@ export const CourseDetail: React.FC = () => {
                   <div
                     key={quiz._id}
                     onClick={() => navigate(`/quizzes/${quiz._id}`)}
-                    className="group bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-300 p-6 flex flex-col justify-between hover:shadow-xl hover:shadow-indigo-50/60 transition-all duration-200 cursor-pointer"
+                    className="group bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 p-6 flex flex-col justify-between hover:shadow-md transition-all duration-200 cursor-pointer"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-3">
-                        <h3 className="text-lg font-bold text-slate-800 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                        <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1">
                           {quiz.title}
                         </h3>
                         {hasBest ? (
@@ -1068,19 +1090,19 @@ export const CourseDetail: React.FC = () => {
                             Hết hạn
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
                             Sẵn sàng
                           </span>
                         )}
                       </div>
 
                       {quiz.description && (
-                        <p className="text-sm text-slate-500 line-clamp-2 mb-3">
+                        <p className="text-sm text-slate-600 line-clamp-2 mb-3">
                           {quiz.description}
                         </p>
                       )}
 
-                      <div className="flex flex-wrap gap-3 text-xs text-slate-500 mb-4">
+                      <div className="flex flex-wrap gap-3 text-xs text-slate-600 mb-4">
                         <span>
                           <strong>{quiz.questionsCount ?? quiz.questions?.length ?? 0}</strong> câu hỏi
                         </span>
@@ -1099,14 +1121,14 @@ export const CourseDetail: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
                       <span className="flex items-center">
-                        <Calendar className="w-4 h-4 mr-1 text-slate-400" />
+                        <Calendar className="w-4 h-4 mr-1 text-slate-500" />
                         {quiz.dueDate
                           ? `Hạn: ${new Date(quiz.dueDate).toLocaleString('vi-VN')}`
                           : 'Không giới hạn hạn nộp'}
                       </span>
-                      <span className="flex items-center font-bold text-indigo-600 group-hover:translate-x-1 transition-transform">
+                      <span className="flex items-center font-bold text-blue-600 group-hover:translate-x-1 transition-transform">
                         {hasBest ? 'Xem / Làm lại' : 'Làm Quiz'}
                         <ChevronRight className="w-4 h-4 ml-0.5" />
                       </span>

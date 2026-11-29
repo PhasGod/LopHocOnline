@@ -86,6 +86,7 @@ export const getCourseById = async (
     const isTeacherOwner = Boolean(req.user && teacherId === req.user._id.toString());
 
     let isEnrolled = false;
+    let approvalStatus: 'pending' | 'approved' | null = null;
     let canAccessContent = isAdmin || isTeacherOwner;
     let enrollmentPayload: Record<string, unknown> | null = null;
 
@@ -96,16 +97,28 @@ export const getCourseById = async (
       });
 
       if (enrollment) {
-        isEnrolled = true;
-        canAccessContent = true;
-        const [progress] = await computeCourseProgressForEnrollments(
-          course._id.toString(),
-          [enrollment]
-        );
-        enrollmentPayload = {
-          ...enrollment.toObject(),
-          progress
-        };
+        if (enrollment.approvalStatus === 'pending') {
+          approvalStatus = 'pending';
+          isEnrolled = false;
+          canAccessContent = false;
+          enrollmentPayload = {
+            ...enrollment.toObject(),
+            approvalStatus: 'pending'
+          };
+        } else {
+          approvalStatus = 'approved';
+          isEnrolled = true;
+          canAccessContent = true;
+          const [progress] = await computeCourseProgressForEnrollments(
+            course._id.toString(),
+            [enrollment]
+          );
+          enrollmentPayload = {
+            ...enrollment.toObject(),
+            approvalStatus: 'approved',
+            progress
+          };
+        }
       }
     }
 
@@ -124,6 +137,7 @@ export const getCourseById = async (
       data: courseObj,
       meta: {
         isEnrolled,
+        approvalStatus,
         canAccessContent,
         totalMaterialsCount,
         enrollment: enrollmentPayload
